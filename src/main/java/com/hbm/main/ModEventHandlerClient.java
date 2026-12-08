@@ -1,5 +1,6 @@
 package com.hbm.main;
 
+import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.*;
@@ -26,6 +27,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.util.glu.Project;
 
@@ -129,6 +131,7 @@ import com.hbm.hazard.HazardSystem;
 import glmath.glm.vec._2.Vec2;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.model.ModelBiped.ArmPose;
@@ -1504,6 +1507,105 @@ public class ModEventHandlerClient {
 		if(!(Minecraft.getMinecraft().player.getHeldItemMainhand().getItem() instanceof IPostRender || Minecraft.getMinecraft().player.getHeldItemOffhand().getItem() instanceof IPostRender)){
 			HbmShaderManager2.postProcess();
 		}
+
+		renderNukeFlash();
+	}
+
+	private static void renderNukeFlash() {
+		long left = flashTimestamp + flashDuration - System.currentTimeMillis();
+		if(flashDuration <= 0 || left <= 0) return;
+
+		ScaledResolution res = new ScaledResolution(Minecraft.getMinecraft());
+		int width = res.getScaledWidth();
+		int height = res.getScaledHeight();
+		int buff = -200;
+		float brightness = left / (float) flashDuration;
+
+		/* read what is actually there */
+		int prevMatrixMode = GL11.glGetInteger(GL11.GL_MATRIX_MODE);
+		int prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+		boolean wasBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+		int prevBlendSrc = GL11.glGetInteger(GL11.GL_BLEND_SRC);
+		int prevBlendDst = GL11.glGetInteger(GL11.GL_BLEND_DST);
+		int prevBlendEquation = GL11.glGetInteger(GL14.GL_BLEND_EQUATION);
+		boolean wasAlphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+		int prevAlphaFunc = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
+		float prevAlphaRef = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
+		boolean wasDepthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+		int prevDepthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
+		boolean wasDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+		boolean wasTexture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+		boolean wasCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+		boolean wasLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+		int prevShadeModel = GL11.glGetInteger(GL11.GL_SHADE_MODEL);
+		boolean wasScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+		IntBuffer prevScissorBox = GLAllocation.createDirectIntBuffer(16);
+		GL11.glGetInteger(GL11.GL_SCISSOR_BOX, prevScissorBox);
+		ByteBuffer prevColorMask = GLAllocation.createDirectByteBuffer(16);
+		GL11.glGetBoolean(GL11.GL_COLOR_WRITEMASK, prevColorMask);
+
+		/* set up for a screen space quad */
+		if(prevProgram != 0) GL20.glUseProgram(0);
+
+		GL11.glMatrixMode(GL11.GL_PROJECTION);
+		GL11.glPushMatrix();
+		GL11.glLoadIdentity();
+		GL11.glOrtho(0.0D, width, height, 0.0D, 1000.0D, 3000.0D);
+		GL11.glMatrixMode(GL11.GL_MODELVIEW);
+		GL11.glPushMatrix();
+		GL11.glLoadIdentity();
+		GL11.glTranslated(0.0D, 0.0D, -2000.0D);
+
+		GL11.glDisable(GL11.GL_TEXTURE_2D);
+		GL11.glDisable(GL11.GL_LIGHTING);
+		GL11.glDisable(GL11.GL_CULL_FACE);
+		GL11.glDisable(GL11.GL_ALPHA_TEST);
+		GL11.glDisable(GL11.GL_DEPTH_TEST);
+		GL11.glDisable(GL11.GL_SCISSOR_TEST);
+		GL11.glDepthMask(false);
+		GL11.glColorMask(true, true, true, true);
+		GL11.glEnable(GL11.GL_BLEND);
+		GL14.glBlendEquation(GL14.GL_FUNC_ADD);
+		GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+		GL11.glShadeModel(GL11.GL_SMOOTH);
+		GL11.glColor4f(1F, 1F, 1F, 1F);
+
+		net.minecraft.client.renderer.Tessellator tess = net.minecraft.client.renderer.Tessellator.getInstance();
+		BufferBuilder buffer = tess.getBuffer();
+		buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
+		buffer.pos(width - buff, buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
+		buffer.pos(buff, buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
+		buffer.pos(buff, height - buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
+		buffer.pos(width - buff, height - buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
+		tess.draw();
+
+		/* put back exactly what we found, never a hardcoded "HUD default" */
+		GL11.glMatrixMode(GL11.GL_MODELVIEW);
+		GL11.glPopMatrix();
+		GL11.glMatrixMode(GL11.GL_PROJECTION);
+		GL11.glPopMatrix();
+		GL11.glMatrixMode(prevMatrixMode);
+
+		GL11.glShadeModel(prevShadeModel);
+		GL11.glColor4f(1F, 1F, 1F, 1F);
+		if(wasLighting) GL11.glEnable(GL11.GL_LIGHTING); else GL11.glDisable(GL11.GL_LIGHTING);
+		if(wasCull) GL11.glEnable(GL11.GL_CULL_FACE); else GL11.glDisable(GL11.GL_CULL_FACE);
+		if(wasTexture) GL11.glEnable(GL11.GL_TEXTURE_2D); else GL11.glDisable(GL11.GL_TEXTURE_2D);
+		GL11.glDepthFunc(prevDepthFunc);
+		GL11.glDepthMask(wasDepthMask);
+		if(wasDepthTest) GL11.glEnable(GL11.GL_DEPTH_TEST); else GL11.glDisable(GL11.GL_DEPTH_TEST);
+		GL11.glAlphaFunc(prevAlphaFunc, prevAlphaRef);
+		if(wasAlphaTest) GL11.glEnable(GL11.GL_ALPHA_TEST); else GL11.glDisable(GL11.GL_ALPHA_TEST);
+		GL11.glBlendFunc(prevBlendSrc, prevBlendDst);
+		GL14.glBlendEquation(prevBlendEquation);
+		if(wasBlend) GL11.glEnable(GL11.GL_BLEND); else GL11.glDisable(GL11.GL_BLEND);
+		prevColorMask.rewind();
+		GL11.glColorMask(prevColorMask.get(0) != 0, prevColorMask.get(1) != 0, prevColorMask.get(2) != 0, prevColorMask.get(3) != 0);
+		prevScissorBox.rewind();
+		GL11.glScissor(prevScissorBox.get(0), prevScissorBox.get(1), prevScissorBox.get(2), prevScissorBox.get(3));
+		if(wasScissor) GL11.glEnable(GL11.GL_SCISSOR_TEST); else GL11.glDisable(GL11.GL_SCISSOR_TEST);
+
+		if(prevProgram != 0) GL20.glUseProgram(prevProgram);
 	}
 	
 	@SubscribeEvent
@@ -1569,30 +1671,6 @@ public class ModEventHandlerClient {
 	@SubscribeEvent
 	public void onOverlayRender(RenderGameOverlayEvent.Pre event) {
 		EntityPlayer player = Minecraft.getMinecraft().player;
-		/// NUKE FLASH ///
-		if (event.getType() == ElementType.CROSSHAIRS && (flashTimestamp + flashDuration - System.currentTimeMillis()) > 0) {
-			int width = event.getResolution().getScaledWidth();
-			int height = event.getResolution().getScaledHeight();
-			int buff = -200; // that's for the shake effect - so the flash won't look like offset
-			net.minecraft.client.renderer.Tessellator tess = net.minecraft.client.renderer.Tessellator.getInstance();
-			BufferBuilder buffer = tess.getBuffer();
-			GlStateManager.disableTexture2D();
-			GlStateManager.enableBlend();
-			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-			GlStateManager.alphaFunc(516, 0.0F);
-			GlStateManager.depthMask(false);
-			buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
-			float brightness = (flashTimestamp + flashDuration - System.currentTimeMillis()) / (float) flashDuration;
-			buffer.pos(width - buff, buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
-			buffer.pos(buff, buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
-			buffer.pos(buff, height - buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
-			buffer.pos(width - buff, height - buff, 0).color(1F, 1F, 1F, brightness * 0.875F).endVertex();
-			tess.draw();
-			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-			GlStateManager.enableTexture2D();
-			GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-			GlStateManager.depthMask(true);
-		}
 		// NUKE GUI SHAKE //
 		if (event.getType() == ElementType.HOTBAR && (ModEventHandlerClient.shakeTimestamp + ModEventHandlerClient.shakeDuration - System.currentTimeMillis()) > 0) {
 			double mult = (ModEventHandlerClient.shakeTimestamp + ModEventHandlerClient.shakeDuration - System.currentTimeMillis()) / (double) ModEventHandlerClient.shakeDuration * 2;

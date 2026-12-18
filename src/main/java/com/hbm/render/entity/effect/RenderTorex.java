@@ -79,9 +79,9 @@ public class RenderTorex extends Render<EntityNukeTorex> {
 			float dist = player.getDistance(cloud);
 			ModEventHandlerClient.shakeTimestamp = System.currentTimeMillis();
 			ModEventHandlerClient.shakeDuration = (int) (1_500 * Math.sqrt(scale));
-			ModEventHandlerClient.shakeMultiplier = Math.max(((scale * 200D) - (double) dist) / (scale * 200D), 0D) * Math.sqrt(scale);
-			player.hurtTime = (int) (Math.max((((((scale * 200F) - dist)) / (scale * 200F)) * 150F), 0) * Math.sqrt(scale));
-			player.maxHurtTime = (int) (Math.max((((((scale * 200F) - dist)) / (scale * 200F)) * 100F), 0) * Math.sqrt(scale));
+			ModEventHandlerClient.shakeMultiplier = Math.max(((scale * 1500D) - (double) dist) / (scale * 1500D), 0D) * Math.sqrt(scale);
+			player.hurtTime = (int) (Math.max((((((scale * 1500F) - dist)) / (scale * 1500F)) * 150F), 0) * Math.sqrt(scale));
+			player.maxHurtTime = (int) (Math.max((((((scale * 1500F) - dist)) / (scale * 1500F)) * 100F), 0) * Math.sqrt(scale));
 			player.attackedAtYaw = 0F;
 			cloud.didShake = true;
 		}

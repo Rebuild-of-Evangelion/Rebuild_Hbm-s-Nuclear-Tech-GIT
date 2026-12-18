@@ -10,11 +10,12 @@ import com.hbm.forgefluid.FFUtils;
 import com.hbm.forgefluid.ModForgeFluids;
 
 import com.hbm.interfaces.*;
+import com.hbm.main.client.texture.BlockParticleSprites;
 import com.hbm.render.item.*;
 import com.hbm.tileentity.machine.TileEntityMachineReactorSmall;
 import com.hbm.util.*;
 import com.hbm.items.IDynamicModels;
-import com.hbm.dynamic_texture.DynamicTextureRegistry;
+import com.hbm.main.client.dynamic_texture.DynamicTextureRegistry;
 import com.hbm.items.IModelRegister;
 import com.hbm.items.machine.*;
 import com.hbm.render.tileentity.RenderWatzMultiblock;
@@ -362,7 +363,7 @@ public class ModEventHandlerClient {
 			for(int i = 0; i < 4; i ++){
 				ModelLoader.setCustomModelResourceLocation(item, i, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 			}
-        } else if(item == Item.getItemFromBlock(ModBlocks.crashed_balefire)){
+        } else if(item == Item.getItemFromBlock(ModBlocks.crashed_bomb)){
             for(int i = 0; i < 4; i ++){
                 ModelLoader.setCustomModelResourceLocation(item, i, new ModelResourceLocation(item.getRegistryName(), "inventory"));
             }
@@ -391,7 +392,6 @@ public class ModEventHandlerClient {
 	public void modelBaking(ModelBakeEvent evt) {
 
 		IDynamicModels.bakeModels(evt);
-
 
 		for(EnumCanister e : EnumCanister.values()) {
 			Object o = evt.getModelRegistry().getObject(e.getResourceLocation());
@@ -602,6 +602,8 @@ public class ModEventHandlerClient {
 		}
 
 		MainRegistry.proxy.registerMissileItems(reg);
+
+		BlockParticleSprites.bakeModels(evt.getModelRegistry());
 	}
 
 
@@ -654,6 +656,8 @@ public class ModEventHandlerClient {
 		IDynamicModels.registerSprites(evt.getMap());
 
 		DynamicTextureRegistry.registerSprites(evt);
+
+		BlockParticleSprites.registerSprites(evt.getMap());
 
 		DSmokeRenderer.sprites[0] = evt.getMap().registerSprite(new ResourceLocation(RefStrings.MODID, "particle/d_smoke1"));
 		DSmokeRenderer.sprites[1] = evt.getMap().registerSprite(new ResourceLocation(RefStrings.MODID, "particle/d_smoke2"));

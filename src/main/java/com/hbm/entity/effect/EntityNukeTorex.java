@@ -274,7 +274,6 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
                         if(MainRegistry.proxy.me() != null && MainRegistry.proxy.me().getDistance(this) < currentTick * shockSpeed + shockSpeed) {
                             MainRegistry.proxy.playSoundClient(posX, posY, posZ, HBMSoundHandler.explosionLargeNear, SoundCategory.HOSTILE, 10_000F, 0.9F + rand.nextFloat() * 0.2F);
                             didPlaySound = true;
-                            didShake = true;
                         }
                     }
                 } else if(currentTick * shockSpeed < 15 * explosionRadius) {
@@ -282,7 +281,6 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
                         if(MainRegistry.proxy.me() != null && MainRegistry.proxy.me().getDistance(this) < currentTick * shockSpeed + shockSpeed) {
                             MainRegistry.proxy.playSoundClient(posX, posY, posZ, HBMSoundHandler.explosionLargeFar, SoundCategory.HOSTILE, 10_000F, 0.9F + rand.nextFloat() * 0.2F);
                             didPlaySound = true;
-                            didShake = true;
                         }
                     }
                 }

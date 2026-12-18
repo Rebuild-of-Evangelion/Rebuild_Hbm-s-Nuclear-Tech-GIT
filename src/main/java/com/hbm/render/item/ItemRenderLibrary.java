@@ -2,6 +2,7 @@ package com.hbm.render.item;
 
 import java.util.HashMap;
 
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.animloader.AnimationWrapper;
@@ -139,7 +140,7 @@ public class ItemRenderLibrary {
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 				GL11.glEnable(GL11.GL_CULL_FACE);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_press), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -4, 0);
@@ -163,7 +164,7 @@ public class ItemRenderLibrary {
 			}});
 
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_crystallizer), new ItemRenderBase() {
-			public void renderNonInv() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
 				GL11.glScaled(0.5, 0.5, 0.5);
 			}
 			public void renderInventory() {
@@ -262,8 +263,8 @@ public class ItemRenderLibrary {
 			}
 			public void renderCommon() {
 		        GlStateManager.shadeModel(GL11.GL_SMOOTH);
-		        bindTexture(ResourceManager.fensu_tex[3]); 
-		        ResourceManager.fensu.renderPart("Base"); 
+		        bindTexture(ResourceManager.fensu_tex[3]);
+		        ResourceManager.fensu.renderPart("Base");
 		        ResourceManager.fensu.renderPart("Disc");
 		        GL11.glPushAttrib(GL11.GL_LIGHTING_BIT);
 		        GL11.glDisable(GL11.GL_LIGHTING);
@@ -417,7 +418,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.liquefactor_tex); ResourceManager.liquefactor.renderPart("Main");
 				GL11.glShadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_well), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -4, 0);
@@ -475,7 +476,7 @@ public class ItemRenderLibrary {
 			GL11.glScaled(0.5, 0.5, 0.5);
 			bindTexture(ResourceManager.pylon_large_tex); ResourceManager.pylon_large.renderAll();
 		}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.substation), new ItemRenderBase( ) {
 		public void renderInventory() {
 			GL11.glTranslated(0, -2.5, 0);
@@ -527,7 +528,7 @@ public class ItemRenderLibrary {
 				GL11.glRotated(90, 1, 0, 0);
 				bindTexture(ResourceManager.mining_laser_laser_tex); ResourceManager.mining_laser.renderPart("Laser");
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_excavator), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -2, 0);
@@ -867,10 +868,10 @@ public class ItemRenderLibrary {
 				GL11.glScaled(3, 3, 3);
 			}
 			public void renderCommon() {
-				GL11.glRotated(90, 0, 1, 0);
+				GL11.glRotated(180, 0, 1, 0);
 		        GlStateManager.shadeModel(GL11.GL_SMOOTH);
-		        bindTexture(ResourceManager.n2_tex);
-		        ResourceManager.n2.renderAll();
+		        bindTexture(ResourceManager.bomb_n2_tex);
+		        ResourceManager.bomb_n2.renderAll();
 		        GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
 
@@ -882,9 +883,9 @@ public class ItemRenderLibrary {
 				GL11.glTranslated(1, 0, 0);
 				GL11.glRotated(90, 0, 1, 0);
 		        GlStateManager.shadeModel(GL11.GL_SMOOTH);
-		        bindTexture(ResourceManager.fstbmb_tex);
-		        ResourceManager.fstbmb.renderPart("Body");
-		        ResourceManager.fstbmb.renderPart("Balefire");
+		        bindTexture(ResourceManager.bomb_fstbmb_tex);
+		        ResourceManager.bomb_fstbmb.renderPart("Body");
+		        ResourceManager.bomb_fstbmb.renderPart("Balefire");
 		        GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
 
@@ -900,7 +901,11 @@ public class ItemRenderLibrary {
 		        GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
 
-		renderers.put(Item.getItemFromBlock(ModBlocks.crashed_balefire), new ItemRenderBase() {
+		renderers.put(Item.getItemFromBlock(ModBlocks.crashed_bomb), new ItemRenderBase() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
+				GL11.glTranslated(0.25, 0.625, 0);
+			}
 			public void renderInventory() {
 				GL11.glTranslated(0, 1, 0);
 				GL11.glScaled(3, 3, 3);
@@ -908,6 +913,7 @@ public class ItemRenderLibrary {
 			public void renderCommon(ItemStack stack) {
 				GL11.glRotated(90, 0, 1, 0);
 	            GlStateManager.disableCull();
+				GlStateManager.shadeModel(GL11.GL_SMOOTH);
                 int type = stack.getMetadata();
                 if(type == 0) {
                     bindTexture(ResourceManager.dud_balefire_tex);
@@ -922,6 +928,7 @@ public class ItemRenderLibrary {
                     bindTexture(ResourceManager.dud_salted_tex);
                     ResourceManager.dud_salted.renderAll();
                 }
+				GlStateManager.shadeModel(GL11.GL_FLAT);
 	            GlStateManager.enableCull();
 			}});
 
@@ -943,45 +950,64 @@ public class ItemRenderLibrary {
 			}});
 
 		renderers.put(Item.getItemFromBlock(ModBlocks.mine_ap), new ItemRenderBase() {
-			public void renderInventory() {
-				GL11.glScaled(8, 8, 8);
-			}
-			public void renderCommon() {
-				GL11.glScaled(6, 6, 6);
-		        GL11.glRotatef(22.5F, 0F, 1F, 0F);
-	            GlStateManager.disableCull();
-				bindTexture(ResourceManager.mine_ap_tex);
-	        	ResourceManager.mine_ap.renderAll();
-	            GlStateManager.enableCull();
-			}});
-
-		renderers.put(Item.getItemFromBlock(ModBlocks.mine_he), new ItemRenderBase() {
-			public void renderInventory() {
-				GL11.glScaled(6, 6, 6);
-			}
-			public void renderNonInv() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
 				GL11.glTranslated(0.25, 0.625, 0);
 				GL11.glRotated(45, 0, 1, 0);
 				GL11.glRotated(-15, 0, 0, 1);
 			}
-			public void renderCommon() {
-				GL11.glScaled(4, 4, 4);
-				GL11.glDisable(GL11.GL_CULL_FACE);
-				GL11.glShadeModel(GL11.GL_SMOOTH);
-				bindTexture(ResourceManager.mine_marelet_tex); ResourceManager.mine_marelet.renderAll();
-				GL11.glShadeModel(GL11.GL_FLAT);
-				GL11.glEnable(GL11.GL_CULL_FACE);
+			public void renderInventory() {
+				GL11.glScaled(8, 8, 8);
 			}
-		});
+			public void renderCommon() {
+				GL11.glScaled(1.25, 1.25, 1.25);
+				GlStateManager.disableCull();
+				GlStateManager.shadeModel(GL11.GL_SMOOTH);
+				bindTexture(ResourceManager.mine_ap_grass_tex);
+	        	ResourceManager.mine_body.renderAll();
+				GlStateManager.shadeModel(GL11.GL_FLAT);
+				GlStateManager.enableCull();
+			}});
 
-		renderers.put(Item.getItemFromBlock(ModBlocks.mine_shrap), new ItemRenderBase() {
+		renderers.put(Item.getItemFromBlock(ModBlocks.mine_he), new ItemRenderBase() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
+				GL11.glTranslated(0.25, 0.625, 0);
+				GL11.glRotated(45, 0, 1, 0);
+				GL11.glRotated(-15, 0, 0, 1);
+			}
 			public void renderInventory() {
 				GL11.glScaled(6, 6, 6);
 			}
 			public void renderCommon() {
 				GL11.glScaled(4, 4, 4);
+				GlStateManager.disableCull();
+				GlStateManager.shadeModel(GL11.GL_SMOOTH);
+				bindTexture(ResourceManager.mine_he_tex);
+				ResourceManager.mine_he.renderAll();
+				GlStateManager.shadeModel(GL11.GL_FLAT);
+				GlStateManager.enableCull();
+			}
+		});
+
+		renderers.put(Item.getItemFromBlock(ModBlocks.mine_shrap), new ItemRenderBase() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
+				GL11.glTranslated(0.25, 0.625, 0);
+				GL11.glRotated(45, 0, 1, 0);
+				GL11.glRotated(-15, 0, 0, 1);
+			}
+			public void renderInventory() {
+				GL11.glScaled(8, 8, 8);
+			}
+			public void renderCommon() {
+				GL11.glScaled(1.25, 1.25, 1.25);
+				GlStateManager.disableCull();
+				GlStateManager.shadeModel(GL11.GL_SMOOTH);
 				bindTexture(ResourceManager.mine_shrap_tex);
-	        	ResourceManager.mine_he.renderAll();
+	        	ResourceManager.mine_body.renderAll();
+				GlStateManager.shadeModel(GL11.GL_FLAT);
+				GlStateManager.enableCull();
 			}});
 
 		renderers.put(Item.getItemFromBlock(ModBlocks.mine_fat), new ItemRenderBase() {
@@ -992,10 +1018,12 @@ public class ItemRenderLibrary {
 			public void renderCommon() {
 				GL11.glTranslated(0.25, 0, 0);
 				GL11.glRotated(90, 0, 1, 0);
-	            GlStateManager.disableCull();
+				GlStateManager.disableCull();
+				GlStateManager.shadeModel(GL11.GL_SMOOTH);
 				bindTexture(ResourceManager.mine_fat_tex);
 	        	ResourceManager.mine_fat.renderAll();
-	            GlStateManager.enableCull();
+				GlStateManager.shadeModel(GL11.GL_FLAT);
+				GlStateManager.enableCull();
 			}});
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_forcefield), new ItemRenderBase() {
 			public void renderInventory() {
@@ -1122,7 +1150,7 @@ public class ItemRenderLibrary {
 				GL11.glTranslated(0, -3.3, 0);
 				GL11.glScaled(2.3, 2.3, 2.3);
 			}
-			
+
 			@Override
 			public void renderCommon() {
 				GL11.glRotated(-90, 0, 1, 0);
@@ -1139,7 +1167,7 @@ public class ItemRenderLibrary {
 				GL11.glTranslated(0, -3.3, 0);
 				GL11.glScaled(2.3, 2.3, 2.3);
 			}
-			
+
 			@Override
 			public void renderCommon() {
 				GL11.glRotated(-90, 0, 1, 0);
@@ -1156,7 +1184,7 @@ public class ItemRenderLibrary {
 				GL11.glTranslated(15, -10, 10);
 				GL11.glScaled(2.5, 2.5, 2.5);
 			}
-			
+
 			@Override
 			public void renderCommon() {
 				GL11.glTranslated(0.5F, 2, -2);
@@ -1238,7 +1266,7 @@ public class ItemRenderLibrary {
 				GL11.glTranslated(-5, -6, 0);
 				GL11.glScaled(1.5, 1.5, 1.5);
 			}
-			
+
 			@Override
 			public void renderCommon() {
 				bindTexture(ResourceManager.jetpack_tex);
@@ -1248,6 +1276,9 @@ public class ItemRenderLibrary {
 			}
 		});
 		renderers.put(Item.getItemFromBlock(ModBlocks.lamp_demon), new ItemRenderBase() {
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				GL11.glScaled(1.25, 1.25, 1.25);
+			}
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
 				GL11.glScaled(8, 8, 8);
@@ -1323,7 +1354,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_cannon_tex); ResourceManager.turret_cannon.renderAll();
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_chekhov), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1338,7 +1369,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_chekhov_barrels_tex); ResourceManager.turret_chekhov.renderPart("Barrels");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_friendly), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1353,7 +1384,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_chekhov_barrels_tex); ResourceManager.turret_chekhov.renderPart("Barrels");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_jeremy), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -2, 0);
@@ -1367,7 +1398,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_jeremy_tex); ResourceManager.turret_jeremy.renderPart("Gun");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_tauon), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -2, 0);
@@ -1381,7 +1412,7 @@ public class ItemRenderLibrary {
 				ResourceManager.turret_tauon.renderPart("Rotor");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_richard), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -2, 0);
@@ -1394,7 +1425,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_richard_tex); ResourceManager.turret_richard.renderPart("Launcher");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_howard), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -4.5, 0);
@@ -1410,7 +1441,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_howard_barrels_tex); ResourceManager.turret_howard.renderPart("BarrelsBottom");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_howard_damaged), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -4.5, 0);
@@ -1426,7 +1457,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_howard_barrels_rusted); ResourceManager.turret_howard_damaged.renderPart("BarrelsBottom");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_maxwell), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(-1, -3, 0);
@@ -1439,7 +1470,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.turret_maxwell_tex); ResourceManager.turret_maxwell.renderPart("Microwave");
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.turret_fritz), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -2, 0);
@@ -1465,7 +1496,7 @@ public class ItemRenderLibrary {
 		        bindTexture(ResourceManager.railgun_main_tex); ResourceManager.railgun_main.renderAll();
 		        GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.rbmk_console), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1569,7 +1600,7 @@ public class ItemRenderLibrary {
 			public void renderCommon() {
 				bindTexture(ResourceManager.splitter_tex); ResourceManager.crane_splitter.renderAll();
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_bat9000), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1580,7 +1611,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.bat9000_tex); ResourceManager.bat9000.renderAll();
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_orbus), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1637,7 +1668,7 @@ public class ItemRenderLibrary {
 				GL11.glScaled(1, 1, 1);
 				bindTexture(ResourceManager.fraction_tower_tex); ResourceManager.fraction_tower.renderAll();
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.fraction_spacer), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glScaled(3.25, 3.25, 3.25);
@@ -1646,7 +1677,7 @@ public class ItemRenderLibrary {
 				GL11.glScaled(1, 1, 1);
 				bindTexture(ResourceManager.fraction_spacer_tex); ResourceManager.fraction_spacer.renderAll();
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_tower_small), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -4, 0);
@@ -1658,7 +1689,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.tower_small_tex); ResourceManager.tower_small.renderAll();
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_tower_large), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
@@ -1683,7 +1714,7 @@ public class ItemRenderLibrary {
 				bindTexture(ResourceManager.condenser_tex); ResourceManager.condenser.renderAll();
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
-		
+
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_storage_drum), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);

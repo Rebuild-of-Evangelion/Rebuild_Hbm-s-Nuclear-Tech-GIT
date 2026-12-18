@@ -217,11 +217,11 @@ public class ArmorUtil {
         return ArmorUtil.checkArmor(player, ModItems.asbestos_helmet, ModItems.asbestos_plate, ModItems.asbestos_legs, ModItems.asbestos_boots);
     }
 
-	public static boolean checkArmor(EntityLivingBase player, Item helm, Item chest, Item leg, Item shoe) {
-        return player.getItemStackFromSlot(EntityEquipmentSlot.FEET).getItem() == shoe &&
-                player.getItemStackFromSlot(EntityEquipmentSlot.LEGS).getItem() == leg &&
-                player.getItemStackFromSlot(EntityEquipmentSlot.CHEST).getItem() == chest &&
-                player.getItemStackFromSlot(EntityEquipmentSlot.HEAD).getItem() == helm;
+	public static boolean checkArmor(EntityLivingBase entity, Item helm, Item chest, Item leg, Item shoe) {
+        return entity.getItemStackFromSlot(EntityEquipmentSlot.FEET).getItem() == shoe &&
+                entity.getItemStackFromSlot(EntityEquipmentSlot.LEGS).getItem() == leg &&
+                entity.getItemStackFromSlot(EntityEquipmentSlot.CHEST).getItem() == chest &&
+                entity.getItemStackFromSlot(EntityEquipmentSlot.HEAD).getItem() == helm;
     }
 
 	public static boolean checkArmorPiece(EntityPlayer player, Item armor, int slot) {

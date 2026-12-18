@@ -3,7 +3,7 @@ package com.hbm.render.item.weapon;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.handler.BulletConfigSyncingUtil;
-import com.hbm.dynamic_texture.DynamicTextureRegistry;
+import com.hbm.main.client.dynamic_texture.DynamicTextureRegistry;
 import com.hbm.items.weapon.ItemGunBase;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.ResourceManager;

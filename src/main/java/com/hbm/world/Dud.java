@@ -13,7 +13,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
-
 public class Dud extends WorldGenerator {
 	protected Block[] GetValidSpawnBlocks()
 	{
@@ -72,10 +71,10 @@ public class Dud extends WorldGenerator {
 			return false;
 		}
 		float chance = rand.nextFloat();
-        if(chance < 0.4) world.setBlockState(pos, ModBlocks.crashed_balefire.getStateFromMeta(1), 3);
-        else if(chance < 0.7) world.setBlockState(pos, ModBlocks.crashed_balefire.getStateFromMeta(2), 3);
-        else if(chance < 0.9) world.setBlockState(pos, ModBlocks.crashed_balefire.getDefaultState(), 3);
-        else world.setBlockState(pos, ModBlocks.crashed_balefire.getStateFromMeta(3), 3);
+        if(chance < 0.4) world.setBlockState(pos, ModBlocks.crashed_bomb.getStateFromMeta(1), 3);
+        else if(chance < 0.7) world.setBlockState(pos, ModBlocks.crashed_bomb.getStateFromMeta(2), 3);
+        else if(chance < 0.9) world.setBlockState(pos, ModBlocks.crashed_bomb.getDefaultState(), 3);
+        else world.setBlockState(pos, ModBlocks.crashed_bomb.getStateFromMeta(3), 3);
         if(GeneralConfig.enableDebugMode)
 			System.out.print("[Debug] Successfully spawned dud at " + pos.getX() + " " + pos.getY() +" " + pos.getZ() + "\n");
 		return true;

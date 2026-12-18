@@ -26,8 +26,10 @@ public class RenderLandmine extends TileEntitySpecialRenderer<TileEntityLandmine
 		if(block == ModBlocks.mine_ap) {
 	        GL11.glTranslated(0, -0.075, 0);
 			GL11.glScaled(1.5D, 1.5D, 1.5D);
+			GlStateManager.shadeModel(GL11.GL_SMOOTH);
 			bindTexture(ResourceManager.mine_ap_tex);
         	ResourceManager.mine_ap.renderAll();
+			GlStateManager.shadeModel(GL11.GL_FLAT);
 		}
 		if(block == ModBlocks.mine_he) {
 			GL11.glRotatef(-90, 0F, 1F, 0F);
@@ -37,13 +39,17 @@ public class RenderLandmine extends TileEntitySpecialRenderer<TileEntityLandmine
 			GL11.glShadeModel(GL11.GL_FLAT);
 		}
 		if(block == ModBlocks.mine_shrap) {
+			GlStateManager.shadeModel(GL11.GL_SMOOTH);
 			bindTexture(ResourceManager.mine_shrap_tex);
         	ResourceManager.mine_he.renderAll();
+			GlStateManager.shadeModel(GL11.GL_FLAT);
 		}
 		if(block == ModBlocks.mine_fat) {
 			GL11.glScaled(0.25D, 0.25D, 0.25D);
+			GlStateManager.shadeModel(GL11.GL_SMOOTH);
 			bindTexture(ResourceManager.mine_fat_tex);
         	ResourceManager.mine_fat.renderAll();
+			GlStateManager.shadeModel(GL11.GL_FLAT);
 		}
 
 		GlStateManager.enableCull();

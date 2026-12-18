@@ -33,8 +33,8 @@ public class RenderNukeN2 extends TileEntitySpecialRenderer<TileEntityNukeN2> {
 		}
 
         GL11.glShadeModel(GL11.GL_SMOOTH);
-		bindTexture(ResourceManager.n2_tex);
-        ResourceManager.n2.renderAll();
+		bindTexture(ResourceManager.bomb_n2_tex);
+        ResourceManager.bomb_n2.renderAll();
         GL11.glShadeModel(GL11.GL_FLAT);
 
         GlStateManager.enableCull();

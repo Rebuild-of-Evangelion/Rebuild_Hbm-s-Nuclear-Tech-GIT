@@ -3,7 +3,7 @@ package com.hbm.render.tileentity;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.blocks.machine.rbmk.RBMKBase;
-import com.hbm.dynamic_texture.DynamicTextureRegistry;
+import com.hbm.main.client.dynamic_texture.DynamicTextureRegistry;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.ResourceManager;
 import com.hbm.tileentity.machine.rbmk.TileEntityRBMKControl;

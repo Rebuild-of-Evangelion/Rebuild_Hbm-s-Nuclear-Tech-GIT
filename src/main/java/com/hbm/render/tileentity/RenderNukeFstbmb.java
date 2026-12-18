@@ -39,14 +39,14 @@ public class RenderNukeFstbmb extends TileEntitySpecialRenderer<TileEntityNukeBa
 		}
 
         GlStateManager.shadeModel(GL11.GL_SMOOTH);
-        bindTexture(ResourceManager.fstbmb_tex);
-        ResourceManager.fstbmb.renderPart("Body");
-        ResourceManager.fstbmb.renderPart("Balefire");
+        bindTexture(ResourceManager.bomb_fstbmb_tex);
+        ResourceManager.bomb_fstbmb.renderPart("Body");
+        ResourceManager.bomb_fstbmb.renderPart("Balefire");
 
 
         if(bf.loaded) {
 	        bindTexture(new ResourceLocation(RefStrings.MODID + ":textures/misc/glintBF.png"));
-	        RenderMiscEffects.renderClassicGlint(bf.getWorld(), partialTicks, ResourceManager.fstbmb, "Balefire", 0.0F, 0.8F, 0.15F, 5, 2F);
+	        RenderMiscEffects.renderClassicGlint(bf.getWorld(), partialTicks, ResourceManager.bomb_fstbmb, "Balefire", 0.0F, 0.8F, 0.15F, 5, 2F);
 
 	        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
 	        float f3 = 0.04F;

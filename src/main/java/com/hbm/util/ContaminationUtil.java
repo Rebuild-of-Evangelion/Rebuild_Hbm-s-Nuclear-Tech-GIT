@@ -65,6 +65,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkProviderServer;
 
+import static com.hbm.handler.ArmorUtil.checkArmor;
+
 public class ContaminationUtil {
 
 	public static final String NTM_NEUTRON_NBT_KEY = "ntmNeutron";
@@ -653,6 +655,13 @@ public class ContaminationUtil {
 		}
 	}
 
+	public static boolean checkForEuphemium(EntityLivingBase entity) {
+		if(checkArmor(entity, ModItems.euphemium_helmet, ModItems.euphemium_plate, ModItems.euphemium_legs, ModItems.euphemium_boots))
+			return true;
+
+		return false;
+	}
+
 	public static double getWeatherAttenuationFactor(World world, double x, double y, double z) {
 		BlockPos pos = new BlockPos(x, y, z);
 		double rainfall = world.getBiome(pos).getRainfall();
@@ -665,6 +674,7 @@ public class ContaminationUtil {
 	}
 
 	public static boolean isExplosionExempt(Entity e) {
+		if(e instanceof EntityLivingBase) return checkForEuphemium((EntityLivingBase) e);
         return e instanceof EntityNukeTorex ||
                 e instanceof EntityNukeExplosionMK5 ||
                 e instanceof EntityMIRV ||
@@ -684,7 +694,7 @@ public class ContaminationUtil {
 
 	public static boolean isPlayerExempt(Entity e) {
         return e instanceof EntityPlayer &&
-                (((EntityPlayer) e).isCreative() || ((EntityPlayer) e).isSpectator() || ArmorUtil.checkArmor(((EntityPlayer) e), ModItems.euphemium_helmet, ModItems.euphemium_plate, ModItems.euphemium_legs, ModItems.euphemium_boots));
+                (((EntityPlayer) e).isCreative() || ((EntityPlayer) e).isSpectator() || checkForEuphemium(((EntityPlayer) e)));
     }
 
 	public enum HazardType {

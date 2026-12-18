@@ -372,9 +372,9 @@ public class ResourceManager {
 	
 	//Bombs
 	public static final IModelCustom bomb_solinium = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/ufp.obj")).asVBO();
-	public static final IModelCustom n2 = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/n2.obj")).asVBO();
+	public static final IModelCustom bomb_n2 = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/n2.obj")).asVBO();
 	public static final WavefrontObject n45_chain = (WavefrontObject) AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/bombs/n45_chain.obj"));
-	public static final IModelCustom fstbmb = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/fstbmb.obj")).asVBO();
+	public static final IModelCustom bomb_fstbmb = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/fstbmb.obj")).asVBO();
 	public static final IModelCustom bomb_gadget = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/gadget.obj")).asVBO();
 	public static final IModelCustom bomb_boy = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/LilBoy.obj")).asVBO();
 	public static final IModelCustom bomb_man = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/FatMan.obj")).asVBO();
@@ -389,10 +389,9 @@ public class ResourceManager {
     public static final IModelCustom dud_salted = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/dud_salted.obj")).asVBO();
 
     //Landmines
-	public static final IModelCustom mine_ap = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mine_ap.obj")).asVBO();
-	public static final IModelCustom mine_he = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mine_he.obj")).asVBO();
-	public static final IModelCustom mine_marelet = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/marelet.obj")).asVBO();
-	public static final IModelCustom mine_fat = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mine_fat.obj")).asVBO();
+	public static final IModelCustom mine_body = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/mine_body.obj")).asVBO();
+	public static final IModelCustom mine_he = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/mine_he.obj")).asVBO();
+	public static final IModelCustom mine_fat = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/mine_fat.obj")).asVBO();
 
 	public static IModelCustom spinny_light = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/spinny_light.obj")).asVBO();
 	
@@ -654,10 +653,13 @@ public class ResourceManager {
 	public static final ResourceLocation brandon_explosive = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/brandon_drum.png");
 	
 	//Landmines
-	public static final ResourceLocation mine_ap_tex = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/mine_ap.png");
-	public static final ResourceLocation mine_marelet_tex = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/mine_marelet.png");
-	public static final ResourceLocation mine_shrap_tex = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/mine_shrap.png");
-	public static final ResourceLocation mine_fat_tex = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/mine_fat.png");
+	public static final ResourceLocation mine_ap_grass_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_grass.png");
+	public static final ResourceLocation mine_ap_desert_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_desert.png");
+	public static final ResourceLocation mine_ap_snow_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_snow.png");
+	public static final ResourceLocation mine_ap_stone_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_stone.png");
+	public static final ResourceLocation mine_he_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/mine_he.png");
+	public static final ResourceLocation mine_shrap_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/mine_shrap.png");
+	public static final ResourceLocation mine_fat_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/mine_fat.png");
 
 	//Derrick
 	public static final ResourceLocation derrick_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/derrick.png");
@@ -845,8 +847,8 @@ public class ResourceManager {
 
 	//Bombs
 	public static final ResourceLocation bomb_solinium_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/ufp.png");
-	public static final ResourceLocation n2_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/n2.png");
-	public static final ResourceLocation fstbmb_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/fstbmb.png");
+	public static final ResourceLocation bomb_n2_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/n2.png");
+	public static final ResourceLocation bomb_fstbmb_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/fstbmb.png");
 	public static final ResourceLocation bomb_gadget_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/gadget.png");
 	public static final ResourceLocation bomb_boy_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/lilboy.png");
 	public static final ResourceLocation bomb_man_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/FatMan.png");
@@ -1442,6 +1444,7 @@ public class ResourceManager {
     public static ResourceLocation cmb_shield_blank_tex = new ResourceLocation(RefStrings.MODID, "textures/items/cmb_shield_blank.png");
     public static ResourceLocation schrabidium_shield_blank_tex = new ResourceLocation(RefStrings.MODID, "textures/items/schrabidium_shield_blank.png");
 
+	public static final ResourceLocation geiger_tex = new ResourceLocation(RefStrings.MODID, "textures/models/tools/ModelGeiger.png");
     public static final ResourceLocation nuclear_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor.png");
     public static final ResourceLocation tainted_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor_taint.png");
 

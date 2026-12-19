@@ -17,11 +17,11 @@ public class ContainerNukeMan extends Container {
 
 		nukeMan = tedf;
 
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 98, 35));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 8, 17));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 44, 17));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 8, 53));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 44, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 8, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 44, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 98, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 8, 17));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 44, 17));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 26, 35));
 
 		for (int i = 0; i < 3; i++) {

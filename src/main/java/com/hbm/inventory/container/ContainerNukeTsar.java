@@ -17,28 +17,31 @@ private TileEntityNukeTsar nukeTsar;
 		
 		nukeTsar = tedf;
 
+		//Lenses
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 66, 132)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 84, 132)); // Bottom Right
+
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 32, 44)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 32, 44)); // Plutonium Core
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 66, 114)); // Top Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 84, 114)); // Top Right
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 132)); // Bottom Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 132)); // Bottom Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 114)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 114)); // Top Right
 
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 111, 123)); // Uranium Coated Deuterium Tank
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 129, 123)); // Deuterium Tank
 
+		//Lenses
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 156, 132)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 174, 132)); // Bottom Right
+
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 162, 44)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 162, 44)); // Plutonium Core
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 156, 114)); // Top Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 174, 114)); // Top Right
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 132)); // Bottom Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 174, 132)); // Bottom Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 114)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 174, 114)); // Top Right
 
-		
 		for(int i = 0; i < 3; i++)
 		{
 			for(int j = 0; j < 9; j++)

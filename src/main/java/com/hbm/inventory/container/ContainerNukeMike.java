@@ -17,11 +17,11 @@ private TileEntityNukeMike nukeMike;
 		
 		nukeMike = tedf;
 
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 39, 35));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 26, 83));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 44, 83));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 26, 101));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 44, 101));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 26, 101));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 44, 101));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 39, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 26, 83));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 44, 83));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 98, 91));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 116, 91));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 134, 91));

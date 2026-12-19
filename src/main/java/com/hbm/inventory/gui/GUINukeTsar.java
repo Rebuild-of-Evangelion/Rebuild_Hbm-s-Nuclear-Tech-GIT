@@ -14,38 +14,39 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUINukeTsar extends GuiInfoContainer {
 	
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/tsarBombaSchematic.png");
+	private static ResourceLocation textureTsar = new ResourceLocation(RefStrings.MODID + ":textures/gui/weapon/tsarBombaSchematic.png");
+	private static final ResourceLocation textureMike = new ResourceLocation(RefStrings.MODID + ":textures/gui/weapon/ivyMikeSchematic.png");
 	private TileEntityNukeTsar testNuke;
 	
 	public GUINukeTsar(InventoryPlayer invPlayer, TileEntityNukeTsar tedf) {
 		super(new ContainerNukeTsar(invPlayer, tedf));
 		testNuke = tedf;
-		
+
 		this.xSize = 256;
-		this.ySize = 220;
+		this.ySize = 241;
 	}
 	
 	@Override
 	protected void drawGuiContainerForegroundLayer( int i, int j) {
 		String name = this.testNuke.hasCustomInventoryName() ? this.testNuke.getInventoryName() : I18n.format(this.testNuke.getInventoryName());
 		
-		this.fontRenderer.drawString(name, this.xSize / 2 - this.fontRenderer.getStringWidth(name) / 2, 6, 0xD8D8D8);
+		this.fontRenderer.drawString(name, this.xSize / 2 - this.fontRenderer.getStringWidth(name) / 2, 6, 4210752);
 	}
 	
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		super.drawScreen(mouseX, mouseY, partialTicks);
 		String[] info = null;
-		if(testNuke.isStage3Filled())
-			info = new String[] { "Nuke Radius: "+ (int)BombConfig.tsarRadius +"m"};
-		else if(testNuke.isStage1Filled())
-			info = new String[] { "Nuke Radius: "+ (int)BombConfig.tsarRadius/2 + "m"};
-		else if(testNuke.isStage2Filled())
-			info = new String[] { "Nuke Radius: "+ (int)BombConfig.tsarRadius/3 + "m"};
-		else if(testNuke.isReady())
-			info = new String[] { "Nuke Radius: "+ (int)BombConfig.tsarRadius/5 + "m"};
+		if(testNuke.isFullyReady())
+			info = new String[] { "Nuke Radius: "+ (int) BombConfig.tsarRadius + "m"};
+		else if(testNuke.isFusionReady())
+			info = new String[] { "Nuke Radius: "+ (int) BombConfig.tsarRadius / 2 + "m"};
+		else if(testNuke.isTriggerReady() == 1)
+			info = new String[] { "Nuke Radius: "+ (int) (BombConfig.manRadius * 1.25) + "m"};
+		else if(testNuke.isTriggerReady() == 0)
+			info = new String[] { "Nuke Radius: "+ (int) BombConfig.manRadius + "m"};
 		if(info != null)
-			this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 40, guiTop + 17, 176, 60, mouseX, mouseY, info);
+			this.drawCustomInfoStat(mouseX, mouseY, guiLeft + 5, guiTop + 5, 246, 94, mouseX, mouseY, info);
 		super.renderHoveredToolTip(mouseX, mouseY);
 	}
 	
@@ -53,51 +54,43 @@ public class GUINukeTsar extends GuiInfoContainer {
 	protected void drawGuiContainerBackgroundLayer(float p_146976_1_, int p_146976_2_, int p_146976_3_) {
 		super.drawDefaultBackground();
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(textureTsar);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(textureMike);
 
-		if(testNuke.isReady()){
-			drawTexturedModalRect(guiLeft + 221, guiTop + 39, 150, 240, 16, 16);
+		for(int i = 1; i <= 11; i++)
+		{
+			if(testNuke.isLensFilled(i)) switch(i)
+			{
+				case 1: drawTexturedModalRect(guiLeft + 17, guiTop + 29, 209, 1, 23, 23); break;
+				case 2: drawTexturedModalRect(guiLeft + 40, guiTop + 29, 232, 1, 23, 23); break;
+				case 3: drawTexturedModalRect(guiLeft + 17, guiTop + 52, 209, 24, 23, 23); break;
+				case 4: drawTexturedModalRect(guiLeft + 40, guiTop + 52, 232, 24, 23, 23); break;
+				case 8: drawTexturedModalRect(guiLeft + 147, guiTop + 29, 209, 1, 23, 23); break;
+				case 9: drawTexturedModalRect(guiLeft + 170, guiTop + 29, 232, 1, 23, 23); break;
+				case 10: drawTexturedModalRect(guiLeft + 147, guiTop + 52, 209, 24, 23, 23); break;
+				case 11: drawTexturedModalRect(guiLeft + 170, guiTop + 52, 232, 24, 23, 23); break;
+			}
 		}
 
-		if(testNuke.isStage1Filled()){
-			drawTexturedModalRect(guiLeft + 221, guiTop + 39, 166, 240, 16, 16);
-		}
+		if(testNuke.isUCDTFilled()) drawTexturedModalRect(guiLeft + 65, guiTop + 34, 176, 133, 80, 36);
 
-		if(testNuke.isStage2Filled()){
-			drawTexturedModalRect(guiLeft + 221, guiTop + 39, 150, 224, 16, 16);
-		}
+		if(testNuke.isDTFilled()) drawTexturedModalRect(guiLeft + 69, guiTop + 39, 180, 87, 58, 26);
 
-		if(testNuke.isStage3Filled()){
-			drawTexturedModalRect(guiLeft + 221, guiTop + 39, 166, 224, 16, 16);
+		if(testNuke.isFullyReady())
+		{
+			drawTexturedModalRect(guiLeft + 219, guiTop + 44, 213, 115, 16, 16);
 		}
-
-		if(testNuke.isCoreFilled()){
-			drawTexturedModalRect(guiLeft + 43, guiTop + 41, 58, 220, 12, 12);
+		else if(testNuke.isFusionReady()){
+			drawTexturedModalRect(guiLeft + 219, guiTop + 44, 195, 115, 16, 16);
 		}
-		if(testNuke.isTopLeftLenseFilled()){
-			drawTexturedModalRect(guiLeft + 26, guiTop + 24, 58, 233, 23, 23);
+		else if(testNuke.isTriggerReady() == 1)
+		{
+			drawTexturedModalRect(guiLeft + 219, guiTop + 44, 177, 115, 16, 16);
 		}
-		if(testNuke.isTopRightLenseFilled()){
-			drawTexturedModalRect(guiLeft + 49, guiTop + 24, 81, 233, 23, 23);
-		}
-		if(testNuke.isBottomLeftLenseFilled()){
-			drawTexturedModalRect(guiLeft + 26, guiTop + 47, 104, 233, 23, 23);
-		}
-		if(testNuke.isBottomRightLenseFilled()){
-			drawTexturedModalRect(guiLeft + 49, guiTop + 47, 127, 233, 23, 23);
-		}
-		if(testNuke.isStage1UFilled()){
-			drawTexturedModalRect(guiLeft + 74, guiTop + 29, 190, 220, 66, 36);
-		}
-		if(testNuke.isStage2UFilled()){
-			drawTexturedModalRect(guiLeft + 148, guiTop + 29, 190, 220, 66, 36);
-		}
-		if(testNuke.isStage1DFilled()){
-			drawTexturedModalRect(guiLeft + 78, guiTop + 34, 0, 230, 58, 26);
-		}
-		if(testNuke.isStage2DFilled()){
-			drawTexturedModalRect(guiLeft + 152, guiTop + 34, 0, 230, 58, 26);
+		else if(testNuke.isTriggerReady() == 0)
+		{
+			drawTexturedModalRect(guiLeft + 219, guiTop + 44, 177, 1, 16, 16);
 		}
 	}
 }

@@ -14,7 +14,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class GUINukeMan extends GuiContainer {
 
-	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/fatManSchematic.png");
+	private static ResourceLocation texture = new ResourceLocation(RefStrings.MODID + ":textures/gui/weapon/fatManSchematic.png");
 	private TileEntityNukeMan testNuke;
 	
 	public GUINukeMan(InventoryPlayer invPlayer, TileEntityNukeMan tedf) {
@@ -39,25 +39,16 @@ public class GUINukeMan extends GuiContainer {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		
-		if(testNuke.exp1())
+
+		for(int i = 1; i <= 4; i++)
 		{
-			drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24);
-		}
-		
-		if(testNuke.exp2())
-		{
-			drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24);
-		}
-		
-		if(testNuke.exp3())
-		{
-			drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24);
-		}
-		
-		if(testNuke.exp4())
-		{
-			drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24);
+			if(testNuke.isLensFilled(i)) switch(i)
+			{
+				case 1: drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24); break;
+				case 2: drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24); break;
+				case 3: drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24); break;
+				case 4: drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24); break;
+			}
 		}
 
 		if(testNuke.isReady())

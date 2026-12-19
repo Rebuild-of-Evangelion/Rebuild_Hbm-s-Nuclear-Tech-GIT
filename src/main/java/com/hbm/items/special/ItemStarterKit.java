@@ -255,12 +255,12 @@ public class ItemStarterKit extends Item {
 		if(this == ModItems.man_kit)
 		{
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_man), 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_core, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_igniter, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_core, 1));
 			
 			giveHaz(world, player, 0);
 		}
@@ -268,11 +268,11 @@ public class ItemStarterKit extends Item {
 		if(this == ModItems.mike_kit)
 		{
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_mike), 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_core, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_deut, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_cooling_unit, 1));
@@ -283,15 +283,18 @@ public class ItemStarterKit extends Item {
 		if(this == ModItems.tsar_kit)
 		{
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_tsar), 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_core, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_deut, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.mike_deut, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.man_explosive8, 1));
 			
 			giveHaz(world, player, 2);
 		}

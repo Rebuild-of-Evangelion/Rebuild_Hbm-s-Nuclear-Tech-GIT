@@ -106,13 +106,13 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
                 if(entityItem.onGround && !data.getBoolean("BombOnGround")) {
                     data.setBoolean("BombOnGround", entityItem.onGround);
                     int count = entityItem.getItem().getCount();
-                    int successes = 0;
+                    boolean triggered = false;
                     int type = entityItem.getItem().getMetadata();
 
                     for(int i = 0; i < count; i++) {
-                        if(entityItem.world.rand.nextInt(chanceJump) == 0) successes++;
+                        if(entityItem.world.rand.nextInt(chanceJump) == 0) triggered = true;
                     }
-                    if(data.getFloat("BombFallDistance") > 1F && successes > 0) {
+                    if(data.getFloat("BombFallDistance") > 1F && triggered) {
                         entityItem.setDead();
                         explode(entityItem.world, entityItem.getPosition(), type);
                     }

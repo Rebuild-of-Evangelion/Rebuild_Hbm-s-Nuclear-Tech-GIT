@@ -6,6 +6,8 @@ import org.lwjgl.opengl.GL11;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemStack;
 
+import static net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
+
 public class ItemRenderBase extends TEISRBase {
 
 	@Override
@@ -13,25 +15,23 @@ public class ItemRenderBase extends TEISRBase {
 		GL11.glPushMatrix();
 		GlStateManager.enableCull();
 		switch(type){
-			case FIRST_PERSON_LEFT_HAND:
-				GL11.glScaled(0.4, 0.4, 0.4);
-				GL11.glRotated(90, 0, 1, 0);
-				GL11.glTranslated(0, 0, 2.5);
-				renderNonInv(itemStackIn);
-				break;
-			case FIRST_PERSON_RIGHT_HAND:
-				GL11.glScaled(0.4, 0.4, 0.4);
-				GL11.glRotated(-90, 0, 1, 0);
-				renderNonInv(itemStackIn);
-				break;
 			case THIRD_PERSON_LEFT_HAND:
 			case THIRD_PERSON_RIGHT_HAND:
+			case FIRST_PERSON_LEFT_HAND:
+			case FIRST_PERSON_RIGHT_HAND:
 			case HEAD:
 			case FIXED:
 			case GROUND:
 				GL11.glScaled(0.4, 0.4, 0.4);
-				GL11.glRotated(180, 0, 1, 0);
-				GL11.glTranslated(-1.25, 0, -1.25);
+				if (type == TransformType.FIRST_PERSON_LEFT_HAND) {
+					GL11.glRotated(90, 0, 1, 0);
+					GL11.glTranslated(0, 0, 2.5);
+				} else if (type == TransformType.FIRST_PERSON_RIGHT_HAND) {
+					GL11.glRotated(-90, 0, 1, 0);
+				} else {
+					GL11.glRotated(180, 0, 1, 0);
+					GL11.glTranslated(-1.25, 0, -1.25);
+				}
 				renderNonInv(itemStackIn);
 				break;
 			case GUI:

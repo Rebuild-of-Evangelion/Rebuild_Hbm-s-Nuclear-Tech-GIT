@@ -85,7 +85,6 @@ public class ResourceManager {
 	public static final IModelCustom turret_tau = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turrets/freons/turret_tau.obj")).asVBO();
 	public static final IModelCustom turret_mg = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turrets/freons/turret_mg.obj")).asVBO();
 	public static final IModelCustom turret_rocket_launcher = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turrets/freons/turret_rocket_launcher.obj")).asVBO();
-	
 
 	//Turrets
 	public static final IModelCustom turret_spitfire_base = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turret_spitfire_base.obj")).asVBO();
@@ -551,6 +550,9 @@ public class ResourceManager {
 	//Forcefield
 	public static final IModelCustom forcefield_top = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/forcefield_top.obj")).asVBO();
 
+	//Demon Lamp
+	public static final IModelCustom demon_lamp = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/blocks/demon_lamp.obj")).asVBO();
+
 	//Shimmer Sledge
 	public static final IModelCustom shimmer_sledge = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/shimmer_sledge.obj")).asVBO();
 	public static final IModelCustom shimmer_axe = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/shimmer_axe.obj")).asVBO();
@@ -558,7 +560,6 @@ public class ResourceManager {
 	public static final IModelCustom gavel = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/gavel.obj")).asVBO();
 	public static final IModelCustom crucible = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/crucible.obj")).asVBO();
 	public static final IModelCustom boltgun = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/boltgun.obj")).asVBO();
-
 
 	// Control panel
 	public static final IModelCustom control_panel_custom = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/control_panel/control_panel_custom.obj"));
@@ -605,7 +606,6 @@ public class ResourceManager {
 	//Textures for conveyors/cranes custom models
 	public static final ResourceLocation splitter_tex = new ResourceLocation(RefStrings.MODID, "textures/models/network/splitter.png");
 
-
 	//Textures TEs
 
 	public static final ResourceLocation universal = new ResourceLocation(RefStrings.MODID, "textures/models/misc/universaldark.png");
@@ -643,7 +643,6 @@ public class ResourceManager {
 	public static final ResourceLocation turret_maxwell_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/maxwell.png");
 	public static final ResourceLocation turret_fritz_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/fritz.png");
 	public static final ResourceLocation turret_brandon_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/brandon.png");
-	
 
 	public static final ResourceLocation turret_base_rusted= new ResourceLocation(RefStrings.MODID, "textures/models/turrets/rusted/base.png");
 	public static final ResourceLocation turret_carriage_ciws_rusted = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/rusted/carriage_ciws.png");
@@ -845,6 +844,9 @@ public class ResourceManager {
 	public static final ResourceLocation forcefield_base_tex = new ResourceLocation(RefStrings.MODID, "textures/models/missile_parts/forcefield_base.png");
 	public static final ResourceLocation forcefield_top_tex = new ResourceLocation(RefStrings.MODID, "textures/models/missile_parts/forcefield_top.png");
 
+	//Demon Lamp
+	public static final ResourceLocation demon_lamp_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/demon_lamp.png");
+
 	//Bombs
 	public static final ResourceLocation bomb_solinium_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/ufp.png");
 	public static final ResourceLocation bomb_n2_tex = new ResourceLocation(RefStrings.MODID, "textures/models/bombs/n2.png");
@@ -891,7 +893,6 @@ public class ResourceManager {
 	public static final ResourceLocation vault_label_7_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/vault/vault_label_7.png");
 	public static final ResourceLocation vault_label_8_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/vault/vault_label_8.png");
 
-	
 	//Solar Tower
 	public static final ResourceLocation solar_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/solar_boiler.png");
 	public static final ResourceLocation solar_mirror_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/solar_mirror.png");
@@ -924,7 +925,10 @@ public class ResourceManager {
 	
 	//Silo hatch
 	public static final ResourceLocation hatch_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/hatchtexture.png");
-	
+
+	//Geiger Counter
+	public static final ResourceLocation geiger_tex = new ResourceLocation(RefStrings.MODID, "textures/models/tools/ModelGeiger.png");
+
 	//Tesla Coil
 	public static final ResourceLocation tesla_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/tesla.png");
 	public static final ResourceLocation teslacrab_tex = new ResourceLocation(RefStrings.MODID, "textures/entity/teslacrab.png");
@@ -933,7 +937,11 @@ public class ResourceManager {
 
 	public static final ResourceLocation iou = new ResourceLocation(RefStrings.MODID, "textures/entity/iou.png");
 	public static final ResourceLocation ufo_tex = new ResourceLocation(RefStrings.MODID, "textures/entity/ufo.png");
-	
+
+	//Creeper armor
+	public static final ResourceLocation nuclear_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor.png");
+	public static final ResourceLocation tainted_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor_taint.png");
+
 	////Obj Items
 
 	//Shimmer Sledge
@@ -986,20 +994,6 @@ public class ResourceManager {
 
 	public static ResourceLocation lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/lance.png");
 
-	static {
-		loadLance();
-	}
-
-	public static void loadLance() {
-		if (GeneralConfig.evangelion) {
-			lance = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/longinus_spear.obj")).asVBO();
-			lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/longinus_spear.png");
-		} else {
-			lance = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/lance.obj")).asVBO();
-			lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/lance.png");
-		}
-	}
-	
 	public static final ResourceLocation bj_eyepatch = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_eyepatch.png");
 	public static final ResourceLocation bj_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_leg.png");
 	public static final ResourceLocation bj_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_chest.png");
@@ -1444,12 +1438,6 @@ public class ResourceManager {
     public static ResourceLocation cmb_shield_blank_tex = new ResourceLocation(RefStrings.MODID, "textures/items/cmb_shield_blank.png");
     public static ResourceLocation schrabidium_shield_blank_tex = new ResourceLocation(RefStrings.MODID, "textures/items/schrabidium_shield_blank.png");
 
-	public static final ResourceLocation geiger_tex = new ResourceLocation(RefStrings.MODID, "textures/models/tools/ModelGeiger.png");
-    public static final ResourceLocation nuclear_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor.png");
-    public static final ResourceLocation tainted_creeper_charge = new ResourceLocation(RefStrings.MODID, "textures/entity/creeper_armor_taint.png");
-
-
-
     //ANIMATIONS
 	public static AnimatedModel supershotgun;
 	public static Animation ssg_reload;
@@ -1575,8 +1563,7 @@ public class ResourceManager {
 	public static Shader flashlight_deferred = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/flashlight_deferred")).withUniforms(shader -> {
 		shader.uniform2f("windowSize", Minecraft.getMinecraft().displayWidth, Minecraft.getMinecraft().displayHeight);
 	});
-	
-	
+
 	//The actual shaders used in flashlight rendering, not experimental
 	public static Shader albedo = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/lighting/albedo"));
 	public static Shader flashlight_depth = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/lighting/flashlight_depth"));

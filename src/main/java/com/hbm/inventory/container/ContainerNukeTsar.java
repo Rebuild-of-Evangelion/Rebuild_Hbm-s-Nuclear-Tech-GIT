@@ -16,36 +16,40 @@ private TileEntityNukeTsar nukeTsar;
 	public ContainerNukeTsar(InventoryPlayer invPlayer, TileEntityNukeTsar tedf) {
 		
 		nukeTsar = tedf;
-		
+
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 41, 39)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 32, 44)); // Plutonium Core
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 66, 93)); // Top Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 84, 93)); // Top Right
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 111)); // Bottom Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 111)); // Bottom Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 66, 114)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 84, 114)); // Top Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 132)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 132)); // Bottom Right
 
-		//Stage 1 
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 111, 102)); // Uranium coating
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 129, 102)); // Deuterium tank
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 111, 123)); // Uranium Coated Deuterium Tank
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 129, 123)); // Deuterium Tank
 
-		//Stage 2
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 155, 102)); // Uranium coating
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 173, 102)); // Deuterium tank
+		//Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 162, 44)); // Plutonium Core
+
+		//Lenses
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 156, 114)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 174, 114)); // Top Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 132)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 174, 132)); // Bottom Right
 
 		
 		for(int i = 0; i < 3; i++)
 		{
 			for(int j = 0; j < 9; j++)
 			{
-				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 48 + j * 18, 138 + i * 18));
+				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 48 + j * 18, 159 + i * 18));
 			}
 		}
 		
 		for(int i = 0; i < 9; i++)
 		{
-			this.addSlotToContainer(new Slot(invPlayer, i, 48 + i * 18, 196));
+			this.addSlotToContainer(new Slot(invPlayer, i, 48 + i * 18, 217));
 		}
 	}
 	
@@ -60,12 +64,12 @@ private TileEntityNukeTsar nukeTsar;
 			ItemStack var5 = var4.getStack();
 			var3 = var5.copy();
 			
-            if (par2 <= 8) {
-				if (!this.mergeItemStack(var5, 9, this.inventorySlots.size(), false))
+            if (par2 <= 11) {
+				if (!this.mergeItemStack(var5, 12, this.inventorySlots.size(), false))
 				{
 					return ItemStack.EMPTY;
 				}
-			} else if (!this.mergeItemStack(var5, 0, 9, false)){
+			} else if (!this.mergeItemStack(var5, 0, 12, false)){
 				return ItemStack.EMPTY;
 			}
             

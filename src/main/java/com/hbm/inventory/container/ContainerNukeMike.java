@@ -16,12 +16,12 @@ private TileEntityNukeMike nukeMike;
 	public ContainerNukeMike(InventoryPlayer invPlayer, TileEntityNukeMike tedf) {
 		
 		nukeMike = tedf;
-		
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 26, 83));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 26, 101));
+
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 39, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 26, 83));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 44, 83));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 44, 101));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 39, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 26, 101));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 44, 101));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 98, 91));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 116, 91));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 134, 91));
@@ -77,5 +77,4 @@ private TileEntityNukeMike nukeMike;
 	public boolean canInteractWith(EntityPlayer player) {
 		return nukeMike.isUseableByPlayer(player);
 	}
-
 }

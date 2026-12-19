@@ -100,9 +100,9 @@ public class TileEntityNukeMike extends TileEntity {
 	}
 
 	public byte isTriggerReady(ItemStackHandler inventory) {
-		if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
+		if(inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core)
 		{
-			if(this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+			if(this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
 				return 1;
 		}
 		return 0;

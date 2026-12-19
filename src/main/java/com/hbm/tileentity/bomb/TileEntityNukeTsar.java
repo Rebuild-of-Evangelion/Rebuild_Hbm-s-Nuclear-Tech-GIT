@@ -92,21 +92,23 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public byte isTriggerReady(ItemStackHandler inventory) {
-		if((inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
-				&& (inventory.getStackInSlot(7) != ItemStack.EMPTY && inventory.getStackInSlot(7).getItem() == ModItems.man_core)
-				&& (this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
-				&& (this.isLensFilled(8, inventory) && this.isLensFilled(9, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory)))
+		if((this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) &&
+				inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core &&
+				this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+				&& (this.isLensFilled(7, inventory) && this.isLensFilled(8, inventory) &&
+				(inventory.getStackInSlot(9) != ItemStack.EMPTY && inventory.getStackInSlot(9).getItem() == ModItems.man_core) &&
+				this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory)))
 		{
 				return 1;
 		}
-		else if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
+		else if(inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core)
 		{
-			if(this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+			if(this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
 				return 0;
 		}
-		else if(inventory.getStackInSlot(7) != ItemStack.EMPTY && inventory.getStackInSlot(7).getItem() == ModItems.man_core)
+		else if(inventory.getStackInSlot(9) != ItemStack.EMPTY && inventory.getStackInSlot(9).getItem() == ModItems.man_core)
 		{
-			if(this.isLensFilled(8, inventory) && this.isLensFilled(9, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory))
+			if(this.isLensFilled(7, inventory) && this.isLensFilled(8, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory))
 				return 0;
 		}
 		return -1;

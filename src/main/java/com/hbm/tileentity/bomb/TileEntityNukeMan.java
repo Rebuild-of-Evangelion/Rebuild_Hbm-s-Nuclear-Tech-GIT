@@ -70,9 +70,9 @@ public class TileEntityNukeMan extends TileEntity {
 	}
 
 	public boolean isReady(ItemStackHandler inventory) {
-		if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core && inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.man_igniter)
+		if(inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core && inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.man_igniter)
 		{
-			return this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory);
+			return this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory);
 		}
 		return false;
 	}

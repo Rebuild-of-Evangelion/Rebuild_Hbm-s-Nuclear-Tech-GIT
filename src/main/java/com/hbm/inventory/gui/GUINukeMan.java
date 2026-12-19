@@ -40,14 +40,14 @@ public class GUINukeMan extends GuiContainer {
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
-		for(int i = 1; i <= 4; i++)
+		for(int i = 0; i <= 4; i++)
 		{
 			if(testNuke.isLensFilled(i)) switch(i)
 			{
-				case 1: drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24); break;
-				case 2: drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24); break;
-				case 3: drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24); break;
-				case 4: drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24); break;
+				case 0: drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24); break;
+				case 1: drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24); break;
+				case 3: drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24); break;
+				case 4: drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24); break;
 			}
 		}
 

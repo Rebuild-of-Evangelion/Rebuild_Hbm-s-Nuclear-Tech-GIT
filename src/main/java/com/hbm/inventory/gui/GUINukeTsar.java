@@ -58,18 +58,18 @@ public class GUINukeTsar extends GuiInfoContainer {
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(textureMike);
 
-		for(int i = 1; i <= 11; i++)
+		for(int i = 0; i <= 11; i++)
 		{
 			if(testNuke.isLensFilled(i)) switch(i)
 			{
-				case 1: drawTexturedModalRect(guiLeft + 17, guiTop + 29, 209, 1, 23, 23); break;
-				case 2: drawTexturedModalRect(guiLeft + 40, guiTop + 29, 232, 1, 23, 23); break;
-				case 3: drawTexturedModalRect(guiLeft + 17, guiTop + 52, 209, 24, 23, 23); break;
-				case 4: drawTexturedModalRect(guiLeft + 40, guiTop + 52, 232, 24, 23, 23); break;
-				case 8: drawTexturedModalRect(guiLeft + 147, guiTop + 29, 209, 1, 23, 23); break;
-				case 9: drawTexturedModalRect(guiLeft + 170, guiTop + 29, 232, 1, 23, 23); break;
-				case 10: drawTexturedModalRect(guiLeft + 147, guiTop + 52, 209, 24, 23, 23); break;
-				case 11: drawTexturedModalRect(guiLeft + 170, guiTop + 52, 232, 24, 23, 23); break;
+				case 0: drawTexturedModalRect(guiLeft + 17, guiTop + 52, 209, 24, 23, 23); break;
+				case 1: drawTexturedModalRect(guiLeft + 40, guiTop + 52, 232, 24, 23, 23); break;
+				case 3: drawTexturedModalRect(guiLeft + 17, guiTop + 29, 209, 1, 23, 23); break;
+				case 4: drawTexturedModalRect(guiLeft + 40, guiTop + 29, 232, 1, 23, 23); break;
+				case 7: drawTexturedModalRect(guiLeft + 147, guiTop + 52, 209, 24, 23, 23); break;
+				case 8: drawTexturedModalRect(guiLeft + 170, guiTop + 52, 232, 24, 23, 23); break;
+				case 10: drawTexturedModalRect(guiLeft + 147, guiTop + 29, 209, 1, 23, 23); break;
+				case 11: drawTexturedModalRect(guiLeft + 170, guiTop + 29, 232, 1, 23, 23); break;
 			}
 		}
 

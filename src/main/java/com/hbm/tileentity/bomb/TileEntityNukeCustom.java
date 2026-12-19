@@ -1,6 +1,8 @@
 package com.hbm.tileentity.bomb;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import com.hbm.config.BombConfig;
 import com.hbm.blocks.ModBlocks;
@@ -25,6 +27,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
+
+import javax.annotation.Nullable;
 
 public class TileEntityNukeCustom extends TileEntity implements ITickable {
 
@@ -238,6 +242,12 @@ public class TileEntityNukeCustom extends TileEntity implements ITickable {
 	@SuppressWarnings("incomplete-switch")
 	@Override
 	public void update() {
+		refreshDetonationStats(this.inventory);
+	}
+
+	@Nullable
+	public List<Object> refreshDetonationStats(ItemStackHandler inventory) {
+		List<Object> stats = new ArrayList<>();
 		float tnt = 0F,		tntMod = 1F;
 		float nuke = 0F,	nukeMod = 1F;
 		float hydro = 0F,	hydroMod = 1F;
@@ -246,41 +256,41 @@ public class TileEntityNukeCustom extends TileEntity implements ITickable {
 		float schrab = 0F,	schrabMod = 1F;
 		float sol = 0F,		solMod = 1F;
 		float euph = 0F;
-		
+
 		for(int i = 0; i < inventory.getSlots(); i ++) {
 			ItemStack stack = inventory.getStackInSlot(i);
 			if(stack.isEmpty())
 				continue;
-			
+
 			ComparableStack comp = new NbtComparableStack(stack).makeSingular();
 			CustomNukeEntry ent = entries.get(comp);
-			
+
 			if(ent == null)
 				continue;
-			
+
 			if(ent.entry == EnumEntryType.ADD) {
 
 				switch(ent.type) {
-				case TNT: tnt += ent.value * stack.getCount(); break;
-				case NUKE: nuke += ent.value * stack.getCount(); break;
-				case HYDRO: hydro += ent.value * stack.getCount(); break;
-				case BALE: bale += ent.value * stack.getCount(); break;
-				case DIRTY: dirty += ent.value * stack.getCount(); break;
-				case SCHRAB: schrab += ent.value * stack.getCount(); break;
-				case SOL: sol += ent.value * stack.getCount(); break;
-				case EUPH: euph += ent.value * stack.getCount(); break;
+					case TNT: tnt += ent.value * stack.getCount(); break;
+					case NUKE: nuke += ent.value * stack.getCount(); break;
+					case HYDRO: hydro += ent.value * stack.getCount(); break;
+					case BALE: bale += ent.value * stack.getCount(); break;
+					case DIRTY: dirty += ent.value * stack.getCount(); break;
+					case SCHRAB: schrab += ent.value * stack.getCount(); break;
+					case SOL: sol += ent.value * stack.getCount(); break;
+					case EUPH: euph += ent.value * stack.getCount(); break;
 				}
 
 			} else if(ent.entry == EnumEntryType.MULT) {
 
 				switch(ent.type) {
-				case TNT: tntMod *= ent.value * stack.getCount(); break;
-				case NUKE: nukeMod *= ent.value * stack.getCount(); break;
-				case HYDRO: hydroMod *= ent.value * stack.getCount(); break;
-				case BALE: baleMod *= ent.value * stack.getCount(); break;
-				case DIRTY: dirtyMod *= ent.value * stack.getCount(); break;
-				case SOL: solMod *= ent.value * stack.getCount(); break;
-				case SCHRAB: schrabMod *= ent.value * stack.getCount(); break;
+					case TNT: tntMod *= ent.value * stack.getCount(); break;
+					case NUKE: nukeMod *= ent.value * stack.getCount(); break;
+					case HYDRO: hydroMod *= ent.value * stack.getCount(); break;
+					case BALE: baleMod *= ent.value * stack.getCount(); break;
+					case DIRTY: dirtyMod *= ent.value * stack.getCount(); break;
+					case SOL: solMod *= ent.value * stack.getCount(); break;
+					case SCHRAB: schrabMod *= ent.value * stack.getCount(); break;
 				}
 			}
 		}
@@ -307,8 +317,34 @@ public class TileEntityNukeCustom extends TileEntity implements ITickable {
 		this.schrab = Math.min(schrab, BombConfig.maxCustomSchrabRadius);
 		this.sol = Math.min(sol, BombConfig.maxCustomSolRadius);
 		this.euph = Math.min(euph, BombConfig.maxCustomEuphLvl);
-	}
-	
+
+		if (this.euph > 0) {
+            stats.add("Anti Mass");
+			stats.add(this.euph);
+		} else if (this.sol > 0) {
+			stats.add("Solinium");
+			stats.add(this.getSolAdj());
+		} else if (this.schrab > 0) {
+			stats.add("Schrabidium");
+			stats.add(this.getSchrabAdj());
+		} else if (this.bale > 0) {
+			stats.add("Balefire");
+			stats.add(this.getBaleAdj());
+		} else if (this.hydro > 0) {
+			stats.add("Hydrogen");
+			stats.add(this.getHydroAdj());
+			if (this.dirty > 0) stats.add(this.dirty);
+		} else if (this.nuke > 0) {
+			stats.add("Nuclear");
+			stats.add(this.getNukeAdj());
+			if (this.dirty > 0) stats.add(this.dirty);
+		} else if (this.tnt > 0) {
+			stats.add("TNT");
+			stats.add(this.tnt);
+		}
+        return stats;
+    }
+
 	public float getNukeAdj() {
 
 		if(nuke == 0)
@@ -349,7 +385,7 @@ public class TileEntityNukeCustom extends TileEntity implements ITickable {
 		return Math.min(sol + schrab / 2 + bale / 4 + hydro / 8 + nuke / 16 + tnt / 32, BombConfig.maxCustomSolRadius);
 	}
 	
-	public boolean isFalling() {
+	public boolean isFalling(ItemStackHandler inventory) {
 
 		for(int i = 0; i < inventory.getSlots(); i ++) {
 			ItemStack stack = inventory.getStackInSlot(i);

@@ -20,7 +20,7 @@ public class TileEntityNukeTsar extends TileEntity {
 	private String customName;
 	
 	public TileEntityNukeTsar() {
-		inventory = new ItemStackHandler(9){
+		inventory = new ItemStackHandler(12){
 			@Override
 			protected void onContentsChanged(int slot) {
 				markDirty();
@@ -63,53 +63,71 @@ public class TileEntityNukeTsar extends TileEntity {
 		return super.writeToNBT(compound);
 	}
 
-	public boolean isCoreFilled(){
-		return inventory.getStackInSlot(0).getItem() == ModItems.man_core;
+	public boolean isLensFilled(int slot){
+		return isLensFilled(slot, this.inventory);
 	}
 
-	public boolean isTopLeftLenseFilled(){
-		return inventory.getStackInSlot(1).getItem() == ModItems.man_explosive8;
-	}
-	public boolean isTopRightLenseFilled(){
-		return inventory.getStackInSlot(2).getItem() == ModItems.man_explosive8;
-	}
-	public boolean isBottomLeftLenseFilled(){
-		return inventory.getStackInSlot(3).getItem() == ModItems.man_explosive8;
-	}
-	public boolean isBottomRightLenseFilled(){
-		return inventory.getStackInSlot(4).getItem() == ModItems.man_explosive8;
+	public boolean isLensFilled(int slot, ItemStackHandler inventory){
+		return inventory.getStackInSlot(slot) != ItemStack.EMPTY && inventory.getStackInSlot(slot).getItem() == ModItems.man_explosive8;
 	}
 
-	public boolean isStage1UFilled(){
-		return inventory.getStackInSlot(5).getItem() == ModItems.mike_core;
-	}
-	public boolean isStage1DFilled(){
-		return inventory.getStackInSlot(6).getItem() == ModItems.mike_deut;
+	public boolean isUCDTFilled(){
+		return isUCDTFilled(this.inventory);
 	}
 
-	public boolean isStage2UFilled(){
-		return inventory.getStackInSlot(7).getItem() == ModItems.mike_core;
-	}
-	public boolean isStage2DFilled(){
-		return inventory.getStackInSlot(8).getItem() == ModItems.mike_deut;
+	public boolean isUCDTFilled(ItemStackHandler inventory){
+		return inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.mike_core;
 	}
 
-	public boolean isReady() {
-		return (isCoreFilled() && isTopLeftLenseFilled() && isTopRightLenseFilled() && isBottomLeftLenseFilled() && isBottomRightLenseFilled());
-	}
-	
-	public boolean isStage1Filled() {
-		return (isReady() && isStage1UFilled() && isStage1DFilled());
+	public boolean isDTFilled(){
+		return isDTFilled(this.inventory);
 	}
 
-	public boolean isStage2Filled() {
-		return (isReady() && isStage2UFilled() && isStage2DFilled());
+	public boolean isDTFilled(ItemStackHandler inventory){
+		return inventory.getStackInSlot(6) != ItemStack.EMPTY && inventory.getStackInSlot(6).getItem() == ModItems.mike_deut;
 	}
 
-	public boolean isStage3Filled() {
-		return (isStage1Filled() && isStage2UFilled() && isStage2DFilled());
+	public byte isTriggerReady() {
+		return isTriggerReady(this.inventory);
 	}
 
+	public byte isTriggerReady(ItemStackHandler inventory) {
+		if((inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
+				&& (inventory.getStackInSlot(7) != ItemStack.EMPTY && inventory.getStackInSlot(7).getItem() == ModItems.man_core)
+				&& (this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+				&& (this.isLensFilled(8, inventory) && this.isLensFilled(9, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory)))
+		{
+				return 1;
+		}
+		else if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
+		{
+			if(this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+				return 0;
+		}
+		else if(inventory.getStackInSlot(7) != ItemStack.EMPTY && inventory.getStackInSlot(7).getItem() == ModItems.man_core)
+		{
+			if(this.isLensFilled(8, inventory) && this.isLensFilled(9, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory))
+				return 0;
+		}
+		return -1;
+	}
+
+	public boolean isFusionReady() {
+		return isFusionReady(this.inventory);
+	}
+
+	public boolean isFusionReady(ItemStackHandler inventory) {
+		if(this.isTriggerReady(inventory) != -1) return this.isUCDTFilled(inventory) && this.isDTFilled(inventory);
+		return false;
+	}
+
+	public boolean isFullyReady() {
+		return isFullyReady(this.inventory);
+	}
+
+	public boolean isFullyReady(ItemStackHandler inventory) {
+        return this.isTriggerReady(inventory) == 1 && this.isFusionReady(inventory);
+    }
 	
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++)

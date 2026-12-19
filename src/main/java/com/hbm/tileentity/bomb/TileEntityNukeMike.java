@@ -62,27 +62,60 @@ public class TileEntityNukeMike extends TileEntity {
 		compound.setTag("inventory", inventory.serializeNBT());
 		return super.writeToNBT(compound);
 	}
-	
-public boolean isReady() {
 
-    return inventory.getStackInSlot(0).getItem() == ModItems.man_explosive8 &&
-            inventory.getStackInSlot(1).getItem() == ModItems.man_explosive8 &&
-            inventory.getStackInSlot(2).getItem() == ModItems.man_explosive8 &&
-            inventory.getStackInSlot(3).getItem() == ModItems.man_explosive8 &&
-            inventory.getStackInSlot(4).getItem() == ModItems.man_core;
-}
-	
-	public boolean isFilled() {
+	public boolean isLensFilled(int slot){
+		return isLensFilled(slot, this.inventory);
+	}
 
-        return inventory.getStackInSlot(0).getItem() == ModItems.man_explosive8 &&
-                inventory.getStackInSlot(1).getItem() == ModItems.man_explosive8 &&
-                inventory.getStackInSlot(2).getItem() == ModItems.man_explosive8 &&
-                inventory.getStackInSlot(3).getItem() == ModItems.man_explosive8 &&
-                inventory.getStackInSlot(4).getItem() == ModItems.man_core &&
-                inventory.getStackInSlot(5).getItem() == ModItems.mike_core &&
-                inventory.getStackInSlot(6).getItem() == ModItems.mike_deut &&
-                inventory.getStackInSlot(7).getItem() == ModItems.mike_cooling_unit;
-    }
+	public boolean isLensFilled(int slot, ItemStackHandler inventory){
+		return inventory.getStackInSlot(slot) != ItemStack.EMPTY && inventory.getStackInSlot(slot).getItem() == ModItems.man_explosive8;
+	}
+
+	public boolean isUCDTFilled(){
+		return isUCDTFilled(this.inventory);
+	}
+
+	public boolean isUCDTFilled(ItemStackHandler inventory){
+		return inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.mike_core;
+	}
+
+	public boolean isDTFilled(){
+		return isDTFilled(this.inventory);
+	}
+
+	public boolean isDTFilled(ItemStackHandler inventory){
+		return inventory.getStackInSlot(6) != ItemStack.EMPTY && inventory.getStackInSlot(6).getItem() == ModItems.mike_deut;
+	}
+
+	public boolean isDCUFilled(){
+		return isDCUFilled(this.inventory);
+	}
+
+	public boolean isDCUFilled(ItemStackHandler inventory){
+		return inventory.getStackInSlot(7) != ItemStack.EMPTY && inventory.getStackInSlot(7).getItem() == ModItems.mike_cooling_unit;
+	}
+
+	public byte isTriggerReady() {
+		return isTriggerReady(this.inventory);
+	}
+
+	public byte isTriggerReady(ItemStackHandler inventory) {
+		if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core)
+		{
+			if(this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+				return 1;
+		}
+		return 0;
+	}
+
+	public boolean isFullyReady() {
+		return isFullyReady(this.inventory);
+	}
+
+	public boolean isFullyReady(ItemStackHandler inventory) {
+		if(this.isTriggerReady(inventory) == 1) return this.isUCDTFilled(inventory) && this.isDTFilled(inventory) && this.isDCUFilled(inventory);
+		return false;
+	}
 	
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++)

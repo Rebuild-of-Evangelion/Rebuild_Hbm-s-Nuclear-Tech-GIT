@@ -56,31 +56,26 @@ public class TileEntityNukeMan extends TileEntity {
 			return player.getDistanceSq(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <=64;
 		}
 	}
-	
-	public boolean isReady() {
-		if(this.exp1() && this.exp2() && this.exp3() && this.exp4())
-		{
-            return this.inventory.getStackInSlot(0) != ItemStack.EMPTY && this.inventory.getStackInSlot(5) != ItemStack.EMPTY && this.inventory.getStackInSlot(0).getItem() == ModItems.man_igniter && this.inventory.getStackInSlot(5).getItem() == ModItems.man_core;
-		}
-		
-		return false;
+
+	public boolean isLensFilled(int slot) {
+		return isLensFilled(slot, this.inventory);
+	}
+
+	public boolean isLensFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot) != ItemStack.EMPTY && inventory.getStackInSlot(slot).getItem() == ModItems.gadget_explosive8;
 	}
 	
-	public boolean exp1() {
-        return this.inventory.getStackInSlot(1) != ItemStack.EMPTY && this.inventory.getStackInSlot(1).getItem() == ModItems.gadget_explosive8;
-    }
-	
-	public boolean exp2() {
-        return this.inventory.getStackInSlot(2) != ItemStack.EMPTY && this.inventory.getStackInSlot(2).getItem() == ModItems.gadget_explosive8;
-    }
-	
-	public boolean exp3() {
-        return this.inventory.getStackInSlot(3) != ItemStack.EMPTY && this.inventory.getStackInSlot(3).getItem() == ModItems.gadget_explosive8;
-    }
-	
-	public boolean exp4() {
-        return this.inventory.getStackInSlot(4) != ItemStack.EMPTY && this.inventory.getStackInSlot(4).getItem() == ModItems.gadget_explosive8;
-    }
+	public boolean isReady() {
+		return isReady(this.inventory);
+	}
+
+	public boolean isReady(ItemStackHandler inventory) {
+		if(inventory.getStackInSlot(0) != ItemStack.EMPTY && inventory.getStackInSlot(0).getItem() == ModItems.man_core && inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.man_igniter)
+		{
+			return this.isLensFilled(1, inventory) && this.isLensFilled(2, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory);
+		}
+		return false;
+	}
 	
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++)

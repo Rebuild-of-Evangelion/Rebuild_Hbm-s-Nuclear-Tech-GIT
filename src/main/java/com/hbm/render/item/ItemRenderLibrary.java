@@ -13,7 +13,6 @@ import com.hbm.blocks.machine.rbmk.RBMKBase;
 import com.hbm.items.ModItems;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.amlfrom1710.Tessellator;
-import com.hbm.render.tileentity.RenderDemonLamp;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -164,9 +163,6 @@ public class ItemRenderLibrary {
 			}});
 
 		renderers.put(Item.getItemFromBlock(ModBlocks.machine_crystallizer), new ItemRenderBase() {
-			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
-				GL11.glScaled(0.5, 0.5, 0.5);
-			}
 			public void renderInventory() {
 				GL11.glTranslated(0, -4, 0);
 				GL11.glScaled(1.75, 1.75, 1.75);
@@ -953,8 +949,6 @@ public class ItemRenderLibrary {
 			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
 				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
 				GL11.glTranslated(0.25, 0.625, 0);
-				GL11.glRotated(45, 0, 1, 0);
-				GL11.glRotated(-15, 0, 0, 1);
 			}
 			public void renderInventory() {
 				GL11.glScaled(8, 8, 8);
@@ -973,8 +967,6 @@ public class ItemRenderLibrary {
 			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
 				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
 				GL11.glTranslated(0.25, 0.625, 0);
-				GL11.glRotated(45, 0, 1, 0);
-				GL11.glRotated(-15, 0, 0, 1);
 			}
 			public void renderInventory() {
 				GL11.glScaled(6, 6, 6);
@@ -994,8 +986,6 @@ public class ItemRenderLibrary {
 			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
 				if(types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND && types[0] != ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND) return;
 				GL11.glTranslated(0.25, 0.625, 0);
-				GL11.glRotated(45, 0, 1, 0);
-				GL11.glRotated(-15, 0, 0, 1);
 			}
 			public void renderInventory() {
 				GL11.glScaled(8, 8, 8);
@@ -1277,16 +1267,16 @@ public class ItemRenderLibrary {
 		});
 		renderers.put(Item.getItemFromBlock(ModBlocks.lamp_demon), new ItemRenderBase() {
 			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
-				GL11.glScaled(1.25, 1.25, 1.25);
+				GL11.glScaled(1.75, 1.75, 1.75);
 			}
 			public void renderInventory() {
 				GL11.glTranslated(0, -3, 0);
-				GL11.glScaled(8, 8, 8);
+				GL11.glScaled(11.3, 11.3, 11.3);
 			}
 			public void renderCommon() {
 				GlStateManager.shadeModel(GL11.GL_SMOOTH);
-				bindTexture(RenderDemonLamp.tex);
-				RenderDemonLamp.demon_lamp.renderAll();
+				bindTexture(ResourceManager.demon_lamp_tex);
+				ResourceManager.demon_lamp.renderAll();
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}});
 

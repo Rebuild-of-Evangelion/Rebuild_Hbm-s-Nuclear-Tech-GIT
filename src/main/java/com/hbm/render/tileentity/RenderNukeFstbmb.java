@@ -56,7 +56,8 @@ public class RenderNukeFstbmb extends TileEntitySpecialRenderer<TileEntityNukeBa
 	        GL11.glRotatef(90, 0, 1, 0);
 	        GlStateManager.depthMask(false);
 	        GL11.glTranslatef(0, 1, 0);
-	        font.drawString(bf.getMinutes() + ":" + bf.getSeconds(), 0, 0, 0xff0000);
+			String timer = bf.getMinutes() + ":" + bf.getSeconds();
+			font.drawString(timer, (int)(12.5F - font.getStringWidth(timer) / 2F), -1, 0xff0000);
 	        GlStateManager.depthMask(true);
         }
 

@@ -2,7 +2,6 @@ package com.hbm.blocks.bomb;
 
 import java.util.List;
 
-import com.hbm.items.ModItems;
 import com.hbm.util.I18nUtil;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.BombConfig;
@@ -24,8 +23,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
@@ -36,6 +33,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukeTsar extends BlockNukeBase {
 
@@ -89,36 +87,34 @@ public class NukeTsar extends BlockNukeBase {
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
 		if(worldIn.getRedstonePowerFromNeighbors(pos) > 0 && !worldIn.isRemote) {
-			boolean isReady = entity.isReady();
-			boolean isStage1Filled = entity.isStage1Filled();
-			boolean isStage2Filled = entity.isStage2Filled();
-			boolean isStage3Filled = entity.isStage3Filled();
-			if(isStage3Filled) {
-				// ========== Modified: Set detonation flag, then clear the block ==========
+			boolean isFullyReady = entity.isFullyReady();
+			boolean isFusionReady = entity.isFusionReady();
+			byte isTriggerReady = entity.isTriggerReady();
+			if(isFullyReady) {
 				this.isExploding = true;
 				entity.clearSlots();
 				worldIn.setBlockToAir(pos);
 				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
 				this.isExploding = false;
-			}else if(isStage1Filled) {
+			}else if(isFusionReady) {
 				this.isExploding = true;
 				entity.clearSlots();
 				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/2);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
 				this.isExploding = false;
-			}else if(isStage2Filled) {
+			}else if(isTriggerReady == 1) {
 				this.isExploding = true;
 				entity.clearSlots();
 				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/3);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
 				this.isExploding = false;
-			}else if(isReady) {
+			}else if(isTriggerReady == 0) {
 				this.isExploding = true;
 				entity.clearSlots();
 				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/5);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
 				this.isExploding = false;
-			}			
+			}
 		}
 	}
 
@@ -137,36 +133,34 @@ public class NukeTsar extends BlockNukeBase {
 	@Override
 	public void explode(World worldIn, BlockPos pos) {
 		TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
-		boolean isReady = entity.isReady();
-		boolean isStage1Filled = entity.isStage1Filled();
-		boolean isStage2Filled = entity.isStage2Filled();
-		boolean isStage3Filled = entity.isStage3Filled();
-		if(isStage3Filled) {
-			// ========== Modified: Set detonation flag, then clear the block ==========
+		boolean isFullyReady = entity.isFullyReady();
+		boolean isFusionReady = entity.isFusionReady();
+		byte isTriggerReady = entity.isTriggerReady();
+		if(isFullyReady) {
 			this.isExploding = true;
 			entity.clearSlots();
 			worldIn.setBlockToAir(pos);
 			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
 			this.isExploding = false;
-		}else if(isStage1Filled) {
+		}else if(isFusionReady) {
 			this.isExploding = true;
 			entity.clearSlots();
 			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/2);
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
 			this.isExploding = false;
-		}else if(isStage2Filled) {
+		}else if(isTriggerReady == 1) {
 			this.isExploding = true;
 			entity.clearSlots();
 			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/3);
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
 			this.isExploding = false;
-		}else if(isReady) {
+		}else if(isTriggerReady == 0) {
 			this.isExploding = true;
 			entity.clearSlots();
 			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius/5);
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
 			this.isExploding = false;
-		}	
+		}
 	}
 	
 	@Override
@@ -234,112 +228,25 @@ public class NukeTsar extends BlockNukeBase {
 
 	@Override
 	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag advanced) {
+		TileEntityNukeTsar probe = new TileEntityNukeTsar();
+		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
+
 		tooltip.add("§6["+ I18nUtil.resolveKey("trait.thermobomb")+"]"+"§r");
 		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.tsarRadius)+"§r");
-		if(!BombConfig.disableNuclear){
+		if (!BombConfig.disableNuclear) {
 			tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
 			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.tsarRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
 		}
-
-		// ========== Modified: Adjusted tooltip display logic as required ==========
-		// Display in priority order: isItemReady < isItemStage1Filled / isItemStage2Filled < isItemStage3Filled
-		if (isItemStage3Filled(stack)) {
-			tooltip.add("§c[Is ready]§r"); // Red when isItemStage3Filled condition is true
-		} else if (isItemStage1Filled(stack) || isItemStage2Filled(stack)) {
-			tooltip.add("§6[Is ready]§r"); // Gold when isItemStage1Filled or isItemStage2Filled condition is true
-		} else if (isItemReady(stack)) {
-			tooltip.add("§2[Is ready]§r"); // Dark green when isItemReady condition is true
-		}
-	}
-
-	// ========== Modified: Use specific condition checks matching entity.isReady ==========
-	private boolean isItemReady(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Use condition matching isReady directly: core and four lens slots
-				return checkSlotItem(inventoryTag, 0, ModItems.man_core) && // Core slot
-					   checkSlotItem(inventoryTag, 1, ModItems.man_explosive8) && // Top-left lens slot
-					   checkSlotItem(inventoryTag, 2, ModItems.man_explosive8) && // Top-right lens slot
-					   checkSlotItem(inventoryTag, 3, ModItems.man_explosive8) && // Bottom-left lens slot
-					   checkSlotItem(inventoryTag, 4, ModItems.man_explosive8); // Bottom-right lens slot
+		if(inventory != null){
+			if(probe.isFullyReady(inventory)){
+				tooltip.add("§c[Is ready]§r"); // Red
+			} else if(probe.isFusionReady(inventory)){
+				tooltip.add("§6[Is ready]§r"); // Gold
+			} else if (probe.isTriggerReady(inventory) == 1){
+				tooltip.add("§e[Is ready]§r"); // Yellow
+			} else if (probe.isTriggerReady(inventory) == 0){
+				tooltip.add("§2[Is ready]§r"); // Dark Green
 			}
 		}
-		
-		return false;
-	}
-	
-	private boolean isItemStage1Filled(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Use condition matching isStage1Filled directly: isReady + first stage slots
-				return isItemReady(stack) && // Base condition
-					   checkSlotItem(inventoryTag, 5, ModItems.mike_core) && // First stage slot
-					   checkSlotItem(inventoryTag, 6, ModItems.mike_deut); // First stage slot
-			}
-		}
-		
-		return false;
-	}
-	
-	private boolean isItemStage2Filled(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Use condition matching isStage2Filled directly: isReady + second stage slots
-				return isItemReady(stack) && // Base condition
-					   checkSlotItem(inventoryTag, 7, ModItems.mike_core) && // Second stage slot
-					   checkSlotItem(inventoryTag, 8, ModItems.mike_deut); // Second stage slot
-			}
-		}
-		
-		return false;
-	}
-	
-	private boolean isItemStage3Filled(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Use condition matching isStage3Filled directly: isStage1Filled + second stage slots
-				return isItemStage1Filled(stack) && // First stage condition
-					   checkSlotItem(inventoryTag, 7, ModItems.mike_core) && // Second stage slot
-					   checkSlotItem(inventoryTag, 8, ModItems.mike_deut); // Second stage slot
-			}
-		}
-		
-		return false;
-	}
-
-	// ========== Added: Helper method for checking item slots ==========
-	private boolean checkSlotItem(NBTTagCompound inventoryTag, int slot, Item expectedItem) {
-		if (inventoryTag.hasKey("Items")) {
-			NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-			
-			for (int i = 0; i < itemsList.tagCount(); i++) {
-				NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-				if (itemTag.getByte("Slot") == slot) {
-					// Use string registry name instead of numeric ID
-					String itemId = itemTag.getString("id");
-
-					// Check if items match
-					return itemId.equals(expectedItem.getRegistryName().toString());
-				}
-			}
-		}
-		
-		return false;
 	}
 }

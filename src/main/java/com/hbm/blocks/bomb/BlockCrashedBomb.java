@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 
 import api.hbm.block.IToolable;
+import com.hbm.blocks.ICustomBlockItem;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
 import com.hbm.main.MainRegistry;
 import com.hbm.util.EnchantmentUtil;
@@ -29,17 +30,19 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.Items;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
-
-public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable {
+public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable, ICustomBlockItem {
 
     public static final int chanceDefuse = 100;
     public static final int chanceDefuseDesh = 1000;
@@ -87,8 +90,39 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
 
     @Override
     public void onFallenUpon(World worldIn, BlockPos pos, Entity entityIn, float fallDistance) {
-        if(fallDistance > 1 && worldIn.rand.nextInt(chanceJump) == 0) explode(worldIn, pos);
+        if(fallDistance > 1F && worldIn.rand.nextInt(chanceJump) == 0) explode(worldIn, pos);
         super.onFallenUpon(worldIn, pos, entityIn, fallDistance);
+    }
+
+    @Override
+    public void registerItem() {
+        ItemBlock itemBlock = new ICustomBlockItem.customBlockItem(this) {
+            @Override
+            public boolean onEntityItemUpdate(EntityItem entityItem) {
+                if(entityItem.world.isRemote) return false;
+                NBTTagCompound data = entityItem.getEntityData();
+
+                if(!data.getBoolean("BombOnGround") && entityItem.fallDistance != 0F) data.setFloat("BombFallDistance", entityItem.fallDistance);
+                if(entityItem.onGround && !data.getBoolean("BombOnGround")) {
+                    data.setBoolean("BombOnGround", entityItem.onGround);
+                    int count = entityItem.getItem().getCount();
+                    int successes = 0;
+                    int type = entityItem.getItem().getMetadata();
+
+                    for(int i = 0; i < count; i++) {
+                        if(entityItem.world.rand.nextInt(chanceJump) == 0) successes++;
+                    }
+                    if(data.getFloat("BombFallDistance") > 1F && successes > 0) {
+                        entityItem.setDead();
+                        explode(entityItem.world, entityItem.getPosition(), type);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        };
+        itemBlock.setRegistryName(this.getRegistryName());
+        ForgeRegistries.ITEMS.register(itemBlock);
     }
 
     @Override
@@ -132,19 +166,23 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
             int type = getMetaFromState(world.getBlockState(pos));
             world.destroyBlock(pos, false);
 
-            if(type == 0) {
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.egg_balefire_shard)));
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.plate_steel, 10 + world.rand.nextInt(15))));
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.plate_titanium, 2 + world.rand.nextInt(7))));
-            } else if(type == 1) {
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 16)));
-            } else if(type == 2) {
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 8)));
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.billet_plutonium, 4)));
-            } else if(type == 3) {
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 8)));
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.billet_plutonium, 2)));
-                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ingot_cobalt, 12)));
+            if(!EnchantmentUtil.hasEnchantment(player.getHeldItem(hand), Enchantments.SILK_TOUCH) || !player.isSneaking()) {
+                if(type == 0) {
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.egg_balefire_shard)));
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.plate_steel, 10 + world.rand.nextInt(15))));
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.plate_titanium, 2 + world.rand.nextInt(7))));
+                } else if(type == 1) {
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 16)));
+                } else if(type == 2) {
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 8)));
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.billet_plutonium, 4)));
+                } else if(type == 3) {
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ball_tnt, 8)));
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.billet_plutonium, 2)));
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ingot_cobalt, 12)));
+                }
+            } else {
+                world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModBlocks.crashed_bomb, 1, type)));
             }
             return true;
         }
@@ -206,9 +244,11 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
         if(stack.getItemDamage() == 0) {
             tooltip.add("§a[" + I18nUtil.resolveKey("trait.balefirebomb") + "]" + "§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.fatmanRadius * 1.25)) + "§r");
+            tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 1) {
             tooltip.add("§c[" + I18nUtil.resolveKey("trait.extremebomb") + "]" + "§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 40) + "§r");
+            tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 2) {
             tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]" + "§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 35) + "§r");
@@ -216,6 +256,7 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
                 tooltip.add("§a["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");
                 tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int)(35*(1+BombConfig.falloutRange/100.0)))+"§r");
             }
+            tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 3) {
             tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]" + "§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 25) + "§r");
@@ -223,15 +264,18 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
                 tooltip.add("§a["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");
                 tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int)(25*(1+BombConfig.falloutRange/100.0)))+"§r");
             }
+            tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         }
 	}
 
-	@Override
-	public void explode(World world, BlockPos pos) {
-		if (!world.isRemote) {
+    @Override
+    public void explode(World world, BlockPos pos) {
+        int type = getMetaFromState(world.getBlockState(pos));
+        explode(world, pos, type);
+    }
 
-            int type = getMetaFromState(world.getBlockState(pos));
-            world.setBlockToAir(pos);
+	public void explode(World world, BlockPos pos, int type) {
+		if (!world.isRemote) {
 
             int x = pos.getX();
             int y = pos.getY();

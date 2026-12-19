@@ -19,6 +19,10 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.Constants;
+import net.minecraftforge.items.ItemStackHandler;
+
+import javax.annotation.Nullable;
 
 public abstract class BlockNukeBase extends BlockContainer implements IBomb {
 
@@ -125,5 +129,20 @@ public abstract class BlockNukeBase extends BlockContainer implements IBomb {
             }
         }
         super.breakBlock(world, pos, state);
+    }
+
+    @Nullable
+    public ItemStackHandler readInventoryFromItem(ItemStack stack, int slots) {
+        if (stack.hasTagCompound()) {
+            NBTTagCompound beTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
+            if (beTag.hasKey("inventory", Constants.NBT.TAG_COMPOUND)){
+                NBTTagCompound invTag = beTag.getCompoundTag("inventory");
+                ItemStackHandler inventory = new ItemStackHandler(slots);
+
+                inventory.deserializeNBT(invTag);
+                return inventory;
+            }
+        }
+        return null;
     }
 }

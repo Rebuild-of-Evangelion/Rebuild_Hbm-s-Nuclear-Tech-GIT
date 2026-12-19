@@ -2,8 +2,6 @@ package com.hbm.blocks.bomb;
 
 import java.util.List;
 
-import com.hbm.inventory.RecipesCommon;
-import com.hbm.items.ModItems;
 import com.hbm.util.I18nUtil;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.BombConfig;
@@ -32,8 +30,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
@@ -43,6 +39,7 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukeCustom extends BlockNukeBase {
 
@@ -98,14 +95,11 @@ public class NukeCustom extends BlockNukeBase {
 	@Override
 	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
 		if (world.getRedstonePowerFromNeighbors(pos) > 0 && !world.isRemote) {
-			// ========== New: Check detonation conditions ==========
 			TileEntityNukeCustom entity = (TileEntityNukeCustom) world.getTileEntity(pos);
-			// Check if at least one explosive type has a value greater than zero (TNT, nuclear, hydrogen, etc.)
 			if(entity != null && (entity.tnt > 0 || entity.nuke > 0 || entity.hydro > 0 ||
 				entity.bale > 0 || entity.schrab > 0 || entity.sol > 0 || entity.euph > 0)) {
 				this.explode(world, pos);
 			}
-			// ========== End: Do nothing if detonation conditions are not met ==========
 		}
 	}
 
@@ -213,22 +207,16 @@ public class NukeCustom extends BlockNukeBase {
 	public void explode(World world, BlockPos pos) {
 		TileEntityNukeCustom entity = (TileEntityNukeCustom) world.getTileEntity(pos);
 
-		// ========== New: Check detonation conditions ==========
-		// Check if at least one explosive type has a value greater than zero (TNT, nuclear, hydrogen, etc.)
 		if(entity != null && (entity.tnt > 0 || entity.nuke > 0 || entity.hydro > 0 ||
 			entity.bale > 0 || entity.schrab > 0 || entity.sol > 0 || entity.euph > 0)) {
-
-			if(!entity.isFalling()) {
-				// ========== Modified: Set detonation flag, then clear the block ==========
+			if(!entity.isFalling(entity.inventory)) {
 				this.isExploding = true;
 				entity.clearSlots();
 				world.setBlockToAir(pos);
-
 				NukeCustom.explodeCustom(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, entity.tnt, entity.nuke, entity.hydro, entity.bale, entity.dirty, entity.schrab, entity.sol, entity.euph);
 				this.isExploding = false;
 
 			} else {
-				// ========== Modified: Set detonation flag, then clear the block ==========
 				this.isExploding = true;
 				EntityFallingNuke bomb = new EntityFallingNuke(world, entity.tnt, entity.nuke, entity.hydro, entity.bale, entity.dirty, entity.schrab, entity.sol, entity.euph);
 				bomb.getDataManager().set(EntityFallingNuke.FACING, world.getBlockState(pos).getValue(FACING));
@@ -239,7 +227,6 @@ public class NukeCustom extends BlockNukeBase {
 				this.isExploding = false;
 			}
 		}
-		// ========== End: Do nothing if detonation conditions are not met ==========
 	}
 
 	@Override
@@ -305,190 +292,73 @@ public class NukeCustom extends BlockNukeBase {
 
 	@Override
 	public void addInformation(ItemStack stack, World player, List<String> tooltip, ITooltipFlag advanced) {
+		TileEntityNukeCustom probe = new TileEntityNukeCustom();
+		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
+		List<Object> stats = null;
+		boolean isFalling = false;
+		if (inventory != null) {
+			stats = probe.refreshDetonationStats(inventory);
+			if (probe.isFalling(inventory)) isFalling = true;
+		}
+
 		tooltip.add("§d["+ I18nUtil.resolveKey("trait.modularbomb")+"]§r");
+		if (stats != null) {
+			String modeName = (String) stats.get(0);
+			float radius = (float) stats.get(1);
+			float dirty = stats.size() > 2 ? (float) stats.get(2) : 0F;
 
-		// ========== New: Temporarily call the condition method from TileEntityNukeCustom ==========
-		// Create a temporary TileEntityNukeCustom instance to obtain explosion parameters
-		TileEntityNukeCustom tempEntity = new TileEntityNukeCustom();
-
-		// If the item has NBT data, restore explosion parameters from NBT
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-
-			if (blockEntityTag.hasKey("inventory")) {
-				// Calculate explosion parameters by simulating the item placement process
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				if (inventoryTag.hasKey("Items")) {
-					NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-					// Temporary simulation update method for calculating explosion parameters
-					float tnt = 0F, tntMod = 1F;
-					float nuke = 0F, nukeMod = 1F;
-					float hydro = 0F, hydroMod = 1F;
-					float bale = 0F, baleMod = 1F;
-					float dirty = 0F, dirtyMod = 1F;
-					float schrab = 0F, schrabMod = 1F;
-					float sol = 0F, solMod = 1F;
-					float euph = 0F;
-
-					for(int i = 0; i < itemsList.tagCount(); i++) {
-						NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-						ItemStack itemStack = new ItemStack(itemTag);
-
-						if(itemStack.isEmpty())
-							continue;
-
-						RecipesCommon.ComparableStack comp = new RecipesCommon.NbtComparableStack(itemStack).makeSingular();
-						TileEntityNukeCustom.CustomNukeEntry ent = TileEntityNukeCustom.entries.get(comp);
-
-						if(ent == null)
-							continue;
-
-						if(ent.entry == TileEntityNukeCustom.EnumEntryType.ADD) {
-							switch(ent.type) {
-							case TNT: tnt += ent.value * itemStack.getCount(); break;
-							case NUKE: nuke += ent.value * itemStack.getCount(); break;
-							case HYDRO: hydro += ent.value * itemStack.getCount(); break;
-							case BALE: bale += ent.value * itemStack.getCount(); break;
-							case DIRTY: dirty += ent.value * itemStack.getCount(); break;
-							case SCHRAB: schrab += ent.value * itemStack.getCount(); break;
-							case SOL: sol += ent.value * itemStack.getCount(); break;
-							case EUPH: euph += ent.value; break;
-							}
-						} else if(ent.entry == TileEntityNukeCustom.EnumEntryType.MULT) {
-							switch(ent.type) {
-							case TNT: tntMod *= ent.value; break;
-							case NUKE: nukeMod *= ent.value * itemStack.getCount(); break;
-							case HYDRO: hydroMod *= ent.value * itemStack.getCount(); break;
-							case BALE: baleMod *= ent.value * itemStack.getCount(); break;
-							case DIRTY: dirtyMod *= ent.value * itemStack.getCount(); break;
-							case SOL: solMod *= ent.value * itemStack.getCount(); break;
-							case SCHRAB: schrabMod *= ent.value * itemStack.getCount(); break;
-							}
-						}
-					}
-
-					// Apply multipliers and set upper limits
-					tnt *= tntMod;
-					nuke *= nukeMod;
-					hydro *= hydroMod;
-					bale *= baleMod;
-					dirty *= dirtyMod;
-					sol *= solMod;
-					schrab *= schrabMod;
-
-					if(tnt < 16) nuke = 0;
-					if(nuke < 100) hydro = 0;
-					if(nuke < 50) bale = 0;
-					if(nuke < 50) schrab = 0;
-					if(nuke < 25) sol = 0;
-					if(schrab < 1 || sol < 1) euph = 0;
-
-					tempEntity.tnt = Math.min(tnt, BombConfig.maxCustomTNTRadius);
-					tempEntity.nuke = Math.min(nuke, BombConfig.maxCustomNukeRadius);
-					tempEntity.hydro = Math.min(hydro, BombConfig.maxCustomHydroRadius);
-					tempEntity.bale = Math.min(bale, BombConfig.maxCustomBaleRadius);
-					tempEntity.dirty = Math.min(dirty, BombConfig.maxCustomDirtyRadius);
-					tempEntity.schrab = Math.min(schrab, BombConfig.maxCustomSchrabRadius);
-					tempEntity.sol = Math.min(sol, BombConfig.maxCustomSolRadius);
-					tempEntity.euph = Math.min(euph, BombConfig.maxCustomEuphLvl);
-				}
-			}
+			if (isFalling) tooltip.add("[Is falling]");
+            switch (modeName) {
+                case "Anti Mass" -> {
+                    // Pink text: Anti Mass
+                    tooltip.add("§d[Anti Mass]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                }
+                case "Solinium" -> {
+                    // Light blue text: Solinium
+                    tooltip.add("§b[Solinium]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                }
+                case "Schrabidium" -> {
+                    // Cyan text: Schrabidium
+                    tooltip.add("§3[Schrabidium]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                }
+                case "Balefire" -> {
+                    // Dark Green text: Balefire
+                    tooltip.add("§2[Balefire]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                }
+                case "Hydrogen" -> {
+                    // Yellow text: Hydrogen
+                    tooltip.add("§e[Hydrogen]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                    if (!BombConfig.disableNuclear) {
+                        tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "§r" + (dirty > 0F ? "§a(+Salted)§r" : "") + "§2]§r");
+                        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (radius * (1 + BombConfig.falloutRange / 100.0) + (dirty > 0F ? dirty * 0.25F : 0))) + "§r");
+                    }
+                }
+                case "Nuclear" -> {
+                    // Gold text: Nuclear
+                    tooltip.add("§6[Nuclear]§r");
+                    tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                    if (!BombConfig.disableNuclear) {
+                        tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "§r" + (dirty > 0F ? "§a(+Salted)§r" : "") + "§2]§r");
+                        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (radius * (1 + BombConfig.falloutRange / 100.0) + (dirty > 0F ? dirty : 0))) + "§r");
+                    }
+                }
+                case "TNT" -> {
+                    if (radius >= 75) {
+                        // Red text: TNT (>=75)
+                        tooltip.add("§c[TNT]§r");
+                        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                    } else {
+                        // Green text: TNT (<75)
+                        tooltip.add("§a[TNT]§r");
+                        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) radius) + "§r");
+                    }
+                }
+            }
 		}
-
-		// ========== Display text in different colors based on priority ==========
-		// Priority: tnt < nuke < hydro < bale < schrab < sol < euph
-		if ((tempEntity.tnt>0 || tempEntity.nuke>0 || tempEntity.hydro>0 || tempEntity.bale>0 || tempEntity.schrab>0 || tempEntity.sol>0 || tempEntity.euph>0) && isFalling(stack)) {
-			tooltip.add("[Is falling]");
-
-		}
-		if (tempEntity.euph > 0) {
-			// Pink text: Anti Mass
-			tooltip.add("§d[Anti Mass]§r");
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)tempEntity.euph)+"§r");
-
-		} else if (tempEntity.sol > 0) {
-			// Light blue text: Solinium
-			tooltip.add("§b[Solinium]§r");
-			float solAdj = tempEntity.getSolAdj();
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)solAdj)+"§r");
-
-		} else if (tempEntity.schrab > 0) {
-			// Cyan text: Schrabidium
-			tooltip.add("§3[Schrabidium]§r");
-			float schrabAdj = tempEntity.getSchrabAdj();
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)schrabAdj)+"§r");
-
-        } else if (tempEntity.bale > 0) {
-			// Green text: Balefire
-            tooltip.add("§a[Balefire]§r");
-            float baleAdj = tempEntity.getBaleAdj();
-            tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)baleAdj)+"§r");
-
-        } else if (tempEntity.hydro > 0) {
-			// Yellow text: Thermonuclear
-			tooltip.add("§e[Thermonuclear]§r");
-			float hydroAdj = tempEntity.getHydroAdj();
-			boolean isSalted = tempEntity.dirty > 0;
-			float moreFallout = tempEntity.dirty;
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)hydroAdj)+"§r");
-			if(!BombConfig.disableNuclear){
-				tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"§r"+(isSalted ? "§a(+Salted)§r" : "")+"§2]§r");
-				tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(hydroAdj*(1+BombConfig.falloutRange/100.0)+(isSalted ? moreFallout*0.25F : 0)))+"§r");
-			}
-
-		} else if (tempEntity.nuke > 0) {
-			// Gold text: Nuclear
-			tooltip.add("§6[Nuclear]§r");
-			float nukeAdj = tempEntity.getNukeAdj();
-			boolean isSalted = tempEntity.dirty > 0;
-			float moreFallout = tempEntity.dirty;
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)nukeAdj)+"§r");
-			if(!BombConfig.disableNuclear){
-				tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"§r"+(isSalted ? "§a(+Salted)§r" : "")+"§2]§r");
-				tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(nukeAdj*(1+BombConfig.falloutRange/100.0)+(isSalted ? moreFallout : 0)))+"§r");
-			}
-
-		} else if (tempEntity.tnt > 0) {
-			if (tempEntity.tnt >= 75) {
-				// Red text: TNT (>=75)
-				tooltip.add("§c[TNT]§r");
-				tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)tempEntity.tnt)+"§r");
-			} else {
-				// Dark green text: TNT (<75)
-				tooltip.add("§2[TNT]§r");
-				tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)tempEntity.tnt)+"§r");
-			}
-		}
-	}
-
-	private boolean isFalling(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Check if it contains the Items tag (the serialization format of ItemStackHandler)
-				if (inventoryTag.hasKey("Items")) {
-					NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-					boolean hasCustomFall = false;
-
-					for(int i = 0; i < itemsList.tagCount(); i++) {
-						NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-						ItemStack itemStack = new ItemStack(itemTag);
-
-						// Check if it is a custom_fall item
-						if(itemStack.getItem() == ModItems.custom_fall) {
-							hasCustomFall = true;
-						}
-					}
-					return hasCustomFall;
-				}
-			}
-		}
-		return false;
 	}
 }

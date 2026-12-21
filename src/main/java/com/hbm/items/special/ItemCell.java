@@ -12,6 +12,7 @@ import com.hbm.forgefluid.ModForgeFluids;
 import com.hbm.forgefluid.SpecialContainerFillLists.EnumCell;
 import com.hbm.items.ModItems;
 
+import com.hbm.util.I18nUtil;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
@@ -127,10 +128,10 @@ public class ItemCell extends Item {
 	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag flagIn) {
 		if(ItemCell.hasFluid(stack, ModForgeFluids.AMAT)){
 			tooltip.add("§eExposure to matter will lead to violent annihilation!§r");
-			tooltip.add("§c[Dangerous Drop]§r");
+			tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]§r");
 		} else if(ItemCell.hasFluid(stack, ModForgeFluids.ASCHRAB)){
 			tooltip.add("§eExposure to matter will create a fólkvangr field!§r");
-			tooltip.add("§c[Dangerous Drop]§r");
+			tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]§r");
 		}
 	}
 

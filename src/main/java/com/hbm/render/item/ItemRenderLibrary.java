@@ -1235,18 +1235,33 @@ public class ItemRenderLibrary {
 			}});
 		renderers.put(Item.getItemFromBlock(ModBlocks.spinny_light), new ItemRenderBase() {
 			@Override
+			public void renderNonInv(ItemCameraTransforms.TransformType... types) {
+				if (types[0] == ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND)
+					GL11.glTranslated(1.25, 0, -1.25);
+				else if (types[0] == ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND)
+					GL11.glTranslated(-1.25, 0, -1.25);
+				GL11.glScaled(1.55, 1.55, 1.55);
+			}
+			@Override
 			public void renderInventory() {
 				GL11.glScaled(10, 10, 10);
-				GL11.glRotated(22.5, 1, 0, 0);
-				GL11.glTranslated(25, -4, 0);
+				GL11.glTranslated(12, -1.9, 0);
+				GL11.glRotated(21, 1, 0, 0);
+				GL11.glTranslated(1.25, -1.25, -1.25);
 			}
 			@Override
 			public void renderCommon() {
-				bindTexture(ResourceManager.spinny_light_tex);
-				GL11.glTranslated(1.25, -1.25, -1.25);
 				GL11.glScaled(5, 5, 5);
 				GlStateManager.shadeModel(GL11.GL_SMOOTH);
-				ResourceManager.spinny_light.renderAll();
+				bindTexture(ResourceManager.spinny_light_tex);
+				ResourceManager.spinny_light.renderPart("light");
+				ResourceManager.spinny_light.renderPart("base");
+				GlStateManager.enableBlend();
+				GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+				GlStateManager.color(1, 1, 1, 0.61F);
+				ResourceManager.spinny_light.renderPart("dome");
+				GlStateManager.color(1, 1, 1, 1);
+				GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
 				GlStateManager.shadeModel(GL11.GL_FLAT);
 			}
 		});

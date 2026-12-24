@@ -72,7 +72,7 @@ public class GUINukeFstbmb extends GuiInfoContainer {
 		this.fontRenderer.drawString(name, this.xSize / 2 - this.fontRenderer.getStringWidth(name) / 2, 6, 4210752);
 		this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
 
-		if(bomb.hasBattery()) {
+		if(bomb.isBatteryFilled() != -1) {
 			String timer = bomb.getMinutes() + ":" + bomb.getSeconds();
 			double scale = 0.75;
 			GL11.glScaled(scale, scale, scale);
@@ -89,14 +89,14 @@ public class GUINukeFstbmb extends GuiInfoContainer {
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
-		if(bomb.hasEgg())
+		if(bomb.isEggFilled())
 			drawTexturedModalRect(guiLeft + 19, guiTop + 90, 176, 0, 30, 16);
 
-		int battery = bomb.getBattery();
+		byte battery = bomb.isBatteryFilled();
 
-		if(battery == 1)
+		if(battery == 0)
 			drawTexturedModalRect(guiLeft + 88, guiTop + 93, 176, 16, 18, 10);
-		else if(battery == 2)
+		else if(battery == 1)
 			drawTexturedModalRect(guiLeft + 88, guiTop + 93, 194, 16, 18, 10);
 
 		if(bomb.started)

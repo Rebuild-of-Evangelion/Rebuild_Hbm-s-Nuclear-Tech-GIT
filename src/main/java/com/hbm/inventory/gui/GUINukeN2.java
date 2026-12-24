@@ -4,7 +4,6 @@ import com.hbm.config.BombConfig;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.inventory.container.ContainerNukeN2;
-import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
 import com.hbm.tileentity.bomb.TileEntityNukeN2;
 
@@ -47,13 +46,8 @@ public class GUINukeN2 extends GuiInfoContainer {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		
-		int count = 0;
-		
-		for(int i = 0; i < 12; i++) {
-			if(this.testNuke.inventory.getStackInSlot(i).getItem() == ModItems.n2_charge)
-				count++;
-		}
+
+		int count = testNuke.countCharges();
 		
 		if(count > 0)
 		{

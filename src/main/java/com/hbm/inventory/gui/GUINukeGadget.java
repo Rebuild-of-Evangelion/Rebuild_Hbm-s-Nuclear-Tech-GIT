@@ -45,30 +45,19 @@ public class GUINukeGadget extends GuiContainer {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		
-		if(testNuke.exp1())
+
+		for(int i = 0; i <= 4; i++)
 		{
-			drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24);
-		}
-		
-		if(testNuke.exp2())
-		{
-			drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24);
-		}
-		
-		if(testNuke.exp3())
-		{
-			drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24);
-		}
-		
-		if(testNuke.exp4())
-		{
-			drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24);
+			if(testNuke.isLensFilled(i)) switch(i)
+			{
+				case 0: drawTexturedModalRect(guiLeft + 82, guiTop + 43, 176, 24, 24, 24); break;
+				case 1: drawTexturedModalRect(guiLeft + 106, guiTop + 43, 200, 24, 24, 24); break;
+				case 3: drawTexturedModalRect(guiLeft + 82, guiTop + 19, 176, 0, 24, 24); break;
+				case 4: drawTexturedModalRect(guiLeft + 106, guiTop + 19, 200, 0, 24, 24); break;
+			}
 		}
 
 		if(testNuke.isReady())
-		{
 			drawTexturedModalRect(guiLeft + 134, guiTop + 35, 176, 48, 16, 16);
-		}
 	}
 }

@@ -312,10 +312,10 @@ public class ItemGrenade extends Item {
 		}
 		if (this == ModItems.grenade_nuclear) {
 			list.add("§2[Nuclear Grenade]§r");
-			list.add(" §e"+I18nUtil.resolveKey("desc.radius",BombConfig.fatmanRadius/2)+"§r");
+			list.add(" §e"+I18nUtil.resolveKey("desc.radius",BombConfig.nukaRadius)+"§r");
 			if(!BombConfig.disableNuclear){
 				list.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");
-				list.add(" §a"+I18nUtil.resolveKey("desc.radius",(int)(BombConfig.fatmanRadius/2.0*(1+BombConfig.falloutRange/100.0)))+"§r");
+				list.add(" §a"+I18nUtil.resolveKey("desc.radius",(int)(BombConfig.nukaRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
 			}
 		}
 	}

@@ -9,7 +9,6 @@ import com.hbm.entity.effect.EntityNukeTorex;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.bomb.TileEntityNukeN2;
-import com.hbm.items.ModItems;
 
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.block.Block;
@@ -24,8 +23,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
@@ -36,6 +33,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukeN2 extends BlockNukeBase {
 
@@ -86,16 +84,14 @@ public class NukeN2 extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		TileEntityNukeN2 entity = (TileEntityNukeN2) worldIn.getTileEntity(pos);
-		if(worldIn.getRedstonePowerFromNeighbors(pos) > 0 && !worldIn.isRemote) {
+		if (!worldIn.isRemote) {
+			TileEntityNukeN2 entity = (TileEntityNukeN2) worldIn.getTileEntity(pos);
 			int charges = entity.countCharges();
-			if(charges > 0) {
-				// ========== Modified: Set detonation flag, then clear the block ==========
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int)(BombConfig.n2Radius*charges/12F));
-				this.isExploding = false;
+
+			if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
+				if (charges > 0) {
+					this.explode(worldIn, pos);
+				}
 			}
 		}
 	}
@@ -117,15 +113,16 @@ public class NukeN2 extends BlockNukeBase {
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		TileEntityNukeN2 entity = (TileEntityNukeN2) world.getTileEntity(pos);
-		int charges = entity.countCharges();
-		if(charges > 0) {
-			// ========== Modified: Set detonation flag, then clear the block ==========
-			this.isExploding = true;
-			entity.clearSlots();
-			world.setBlockToAir(pos);
-			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), (int)(BombConfig.n2Radius*charges/12F));
-			this.isExploding = false;
+		if (!world.isRemote) {
+			TileEntityNukeN2 entity = (TileEntityNukeN2) world.getTileEntity(pos);
+			int charges = entity.countCharges();
+
+			if (charges > 0) {
+				entity.clearSlots();
+				world.setBlockToAir(pos);
+
+				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), (int)(BombConfig.n2Radius*charges/12F));
+			}
 		}
 	}
 	
@@ -194,51 +191,19 @@ public class NukeN2 extends BlockNukeBase {
 
 	@Override
 	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag advanced) {
+		TileEntityNukeN2 probe = new TileEntityNukeN2();
+		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
+
 		tooltip.add("§c["+ I18nUtil.resolveKey("trait.extremebomb")+"]§r");
 		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.n2Radius)+"§r");
-		// ========== Modified: Calculate and display blast radius based on contained items ==========
-		int charges = countChargesFromItemStack(stack);
-		if (charges > 0) {
-			int explosionRadius = (int)(BombConfig.n2Radius * charges / 12F);
-			tooltip.add(" §e"+("(Current radius: "+explosionRadius+")")+"§r");
+		if (inventory != null) {
+			int charges = probe.countCharges(inventory);
+			if (charges > 0) {
+				int explosionRadius = (int)(BombConfig.n2Radius * charges / 12F);
+				tooltip.add(" §e(Current radius: " + explosionRadius + ")§r");
+			}
 		}
 		tooltip.add("");
 		tooltip.add("§e"+I18nUtil.resolveKey("desc.chargeadds", (int)(BombConfig.n2Radius/12))+"§r");
-
-	}
-
-	// ========== Added: Count n2_charge items from item NBT data ==========
-	private int countChargesFromItemStack(ItemStack stack) {
-		int charges = 0;
-		
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Check if it contains the Items tag (the serialization format of ItemStackHandler)
-				if (inventoryTag.hasKey("Items")) {
-					NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-					// Count n2_charge items
-					for (int i = 0; i < itemsList.tagCount(); i++) {
-						NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-
-						// Check item ID (using registry name instead of string ID)
-						String itemId = itemTag.getString("id");
-
-						// Check if it is an n2_charge item
-						if (itemId.equals(ModItems.n2_charge.getRegistryName().toString())) {
-							// Get item count
-							int count = itemTag.getByte("Count");
-							charges += count;
-						}
-					}
-				}
-			}
-		}
-		
-		return charges;
 	}
 }

@@ -85,35 +85,30 @@ public class NukeTsar extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
-		if(worldIn.getRedstonePowerFromNeighbors(pos) > 0 && !worldIn.isRemote) {
+		if (!worldIn.isRemote) {
+			TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
 			boolean isFullyReady = entity.isFullyReady();
 			boolean isFusionReady = entity.isFusionReady();
 			byte isTriggerReady = entity.isTriggerReady();
-			if(isFullyReady) {
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
-				this.isExploding = false;
-			}else if(isFusionReady) {
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
-				this.isExploding = false;
-			}else if(isTriggerReady == 1) {
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
-				this.isExploding = false;
-			}else if(isTriggerReady == 0) {
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-				this.isExploding = false;
+
+			if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
+				if (isFullyReady) {
+					entity.clearSlots();
+					worldIn.setBlockToAir(pos);
+					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
+				} else if (isFusionReady) {
+					entity.clearSlots();
+					worldIn.setBlockToAir(pos);
+					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
+				} else if (isTriggerReady == 1) {
+					entity.clearSlots();
+					worldIn.setBlockToAir(pos);
+					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
+				} else if (isTriggerReady == 0) {
+					entity.clearSlots();
+					worldIn.setBlockToAir(pos);
+					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
+				}
 			}
 		}
 	}
@@ -132,34 +127,29 @@ public class NukeTsar extends BlockNukeBase {
 
 	@Override
 	public void explode(World worldIn, BlockPos pos) {
-		TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
-		boolean isFullyReady = entity.isFullyReady();
-		boolean isFusionReady = entity.isFusionReady();
-		byte isTriggerReady = entity.isTriggerReady();
-		if(isFullyReady) {
-			this.isExploding = true;
-			entity.clearSlots();
-			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
-			this.isExploding = false;
-		}else if(isFusionReady) {
-			this.isExploding = true;
-			entity.clearSlots();
-			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
-			this.isExploding = false;
-		}else if(isTriggerReady == 1) {
-			this.isExploding = true;
-			entity.clearSlots();
-			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
-			this.isExploding = false;
-		}else if(isTriggerReady == 0) {
-			this.isExploding = true;
-			entity.clearSlots();
-			worldIn.setBlockToAir(pos);
-			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-			this.isExploding = false;
+		if (!worldIn.isRemote) {
+			TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
+			boolean isFullyReady = entity.isFullyReady();
+			boolean isFusionReady = entity.isFusionReady();
+			byte isTriggerReady = entity.isTriggerReady();
+
+			if (isFullyReady) {
+				entity.clearSlots();
+				worldIn.setBlockToAir(pos);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
+			} else if (isFusionReady) {
+				entity.clearSlots();
+				worldIn.setBlockToAir(pos);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
+			} else if (isTriggerReady == 1) {
+				entity.clearSlots();
+				worldIn.setBlockToAir(pos);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
+			} else if (isTriggerReady == 0) {
+				entity.clearSlots();
+				worldIn.setBlockToAir(pos);
+				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
+			}
 		}
 	}
 	

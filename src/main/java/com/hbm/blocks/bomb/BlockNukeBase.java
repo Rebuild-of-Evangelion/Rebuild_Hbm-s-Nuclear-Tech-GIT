@@ -1,8 +1,7 @@
 package com.hbm.blocks.bomb;
 
-import java.util.Random;
-
 import com.hbm.config.GeneralConfig;
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.lib.InventoryHelper;
 import com.hbm.interfaces.IBomb;
 
@@ -15,9 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.items.ItemStackHandler;
@@ -25,10 +22,6 @@ import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 
 public abstract class BlockNukeBase extends BlockContainer implements IBomb {
-
-    protected boolean isExploding = false;
-    private boolean dropItems = false;
-    private boolean brokenByPlayer = false;
 
     public BlockNukeBase(Material materialIn) {
         super(materialIn);
@@ -42,89 +35,60 @@ public abstract class BlockNukeBase extends BlockContainer implements IBomb {
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
-        if (isExploding) {
-            return null;
-        }
-        if (GeneralConfig.enableBlockItemNBTSaving) {
-            return null;
-        }
-        return getBlockItem();
+    public void dropBlockAsItemWithChance(World world, BlockPos pos, IBlockState state, float chance, int fortune) {
     }
 
     @Override
-    public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-        if (!brokenByPlayer) {
-            dropItems = true;
-        }
-        brokenByPlayer = false;
-        if (!isExploding && GeneralConfig.enableBlockItemNBTSaving) {
-            return;
-        }
-        super.getDrops(drops, world, pos, state, fortune);
-    }
+    public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player) {
+        if (!world.isRemote) {
+            TileEntity te = world.getTileEntity(pos);
 
-    @Override
-    public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest) {
-        brokenByPlayer = true;
-        if (!player.capabilities.isCreativeMode) {
-            dropItems = true;
+            if (te instanceof INBTSavingDropState && getTileEntityClass().isInstance(te)) {
+                ((INBTSavingDropState) te).setDestroyedByCreativePlayer(player.capabilities.isCreativeMode);
+            }
         }
-        return super.removedByPlayer(state, world, pos, player, willHarvest);
     }
 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
-        boolean shouldDrop = dropItems;
-        boolean isCreativeBreak = brokenByPlayer && !shouldDrop;
-        dropItems = false;
-        if (isCreativeBreak) {
-            brokenByPlayer = false;
-        }
-
-        if (isExploding) {
+        if (!world.isRemote) {
             TileEntity te = world.getTileEntity(pos);
-            if (te != null) {
-                world.removeTileEntity(pos);
-            }
-            return;
-        }
 
-        TileEntity te = world.getTileEntity(pos);
+            if (te instanceof INBTSavingDropState dropState && getTileEntityClass().isInstance(te)) {
+                if (!dropState.isCleared()) {
+                    boolean creativeBreak = dropState.isDestroyedByCreativePlayer();
 
-        if (!GeneralConfig.enableBlockItemNBTSaving) {
-            if (te != null && getTileEntityClass().isInstance(te) && (shouldDrop || isCreativeBreak)) {
-                onNonNBTSavingBreak(world, pos, te);
-            }
-        } else {
-            if (te != null && getTileEntityClass().isInstance(te)) {
-                NBTTagCompound tileData = new NBTTagCompound();
-                te.writeToNBT(tileData);
+                    if (GeneralConfig.enableBlockItemNBTSaving) {
+                        if (dropState.shouldDrop()) {
+                            NBTTagCompound tileData = new NBTTagCompound();
+                            te.writeToNBT(tileData);
+                            boolean hasItems = tileData.hasKey("inventory")
+                                    && tileData.getCompoundTag("inventory").hasKey("Items")
+                                    && tileData.getCompoundTag("inventory").getTagList("Items", Constants.NBT.TAG_COMPOUND).tagCount() > 0;
 
-                boolean hasItems = false;
-                if (tileData.hasKey("inventory") && tileData.getCompoundTag("inventory").hasKey("Items")) {
-                    NBTTagList itemsList = tileData.getCompoundTag("inventory").getTagList("Items", 10);
-                    hasItems = itemsList.tagCount() > 0;
-                }
+                            if (hasItems) {
+                                ItemStack itemstack = new ItemStack(Item.getItemFromBlock(this));
+                                NBTTagCompound nbttagcompound = new NBTTagCompound();
+                                NBTTagCompound blockEntityTag = new NBTTagCompound();
+                                NBTTagCompound inventoryTag = new NBTTagCompound();
 
-                if (hasItems && (shouldDrop || isCreativeBreak)) {
-                    ItemStack itemstack = new ItemStack(Item.getItemFromBlock(this), 1);
-                    NBTTagCompound nbttagcompound = new NBTTagCompound();
-                    NBTTagCompound blockEntityTag = new NBTTagCompound();
-                    NBTTagCompound inventoryTag = new NBTTagCompound();
+                                NBTTagList items = tileData.getCompoundTag("inventory").getTagList("Items", Constants.NBT.TAG_COMPOUND).copy();
+                                inventoryTag.setTag("Items", items);
+                                blockEntityTag.setTag("inventory", inventoryTag);
+                                nbttagcompound.setTag("BlockEntityTag", blockEntityTag);
+                                itemstack.setTagCompound(nbttagcompound);
 
-                    if (tileData.hasKey("inventory") && tileData.getCompoundTag("inventory").hasKey("Items")) {
-                        NBTTagList items = tileData.getCompoundTag("inventory").getTagList("Items", 10).copy();
-                        inventoryTag.setTag("Items", items);
+                                spawnAsEntity(world, pos, itemstack);
+                            } else {
+                                spawnAsEntity(world, pos, new ItemStack(Item.getItemFromBlock(this)));
+                            }
+                        }
+                    } else {
+                        onNonNBTSavingBreak(world, pos, te);
+                        if (!creativeBreak) {
+                            spawnAsEntity(world, pos, new ItemStack(Item.getItemFromBlock(this)));
+                        }
                     }
-
-                    blockEntityTag.setTag("inventory", inventoryTag);
-                    nbttagcompound.setTag("BlockEntityTag", blockEntityTag);
-                    itemstack.setTagCompound(nbttagcompound);
-
-                    spawnAsEntity(world, pos, itemstack);
-                } else if (shouldDrop) {
-                    spawnAsEntity(world, pos, new ItemStack(Item.getItemFromBlock(this), 1));
                 }
             }
         }
@@ -135,6 +99,7 @@ public abstract class BlockNukeBase extends BlockContainer implements IBomb {
     public ItemStackHandler readInventoryFromItem(ItemStack stack, int slots) {
         if (stack.hasTagCompound()) {
             NBTTagCompound beTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
+
             if (beTag.hasKey("inventory", Constants.NBT.TAG_COMPOUND)){
                 NBTTagCompound invTag = beTag.getCompoundTag("inventory");
                 ItemStackHandler inventory = new ItemStackHandler(slots);

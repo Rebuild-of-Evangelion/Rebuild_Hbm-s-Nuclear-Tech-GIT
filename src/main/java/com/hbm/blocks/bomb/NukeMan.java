@@ -7,7 +7,6 @@ import com.hbm.blocks.ModBlocks;
 import com.hbm.config.BombConfig;
 import com.hbm.entity.effect.EntityNukeTorex;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
-import com.hbm.lib.InventoryHelper;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.bomb.TileEntityNukeMan;
 
@@ -35,8 +34,6 @@ public class NukeMan extends BlockNukeBase {
 
     public static final PropertyInteger FACING = PropertyInteger.create("facing", 2, 5);
 
-    private static boolean keepInventory = false;
-
     public NukeMan(Material materialIn, String s) {
         super(materialIn);
         this.setTranslationKey(s);
@@ -59,14 +56,6 @@ public class NukeMan extends BlockNukeBase {
     @Override
     protected Class<? extends TileEntity> getTileEntityClass() {
         return TileEntityNukeMan.class;
-    }
-
-    @Override
-    protected void onNonNBTSavingBreak(World world, BlockPos pos, TileEntity te) {
-        if (!keepInventory) {
-            InventoryHelper.dropInventoryItems(world, pos, te);
-            world.updateComparatorOutputLevel(pos, this);
-        }
     }
 
     @Override
@@ -108,18 +97,19 @@ public class NukeMan extends BlockNukeBase {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-        TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
-        if (world.getRedstonePowerFromNeighbors(pos) > 0 && !world.isRemote)
+        if (!world.isRemote)
         {
+            TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
 
-            if(entity.isReady())
+            if (world.getRedstonePowerFromNeighbors(pos) > 0)
             {
-                this.isExploding = true;
-                entity.clearSlots();
-                world.setBlockToAir(pos);
+                if (entity.isReady())
+                {
+                    entity.clearSlots();
+                    world.setBlockToAir(pos);
 
-                igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-                this.isExploding = false;
+                    igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
+                }
             }
         }
     }
@@ -191,19 +181,16 @@ public class NukeMan extends BlockNukeBase {
 
     @Override
     public void explode(World world, BlockPos pos) {
-        if(!(world.getTileEntity(pos) instanceof TileEntityNukeMan))
-            return;
-        TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
-        //if (p_149695_1_.getStrongPower(x, y, z))
+        if (!world.isRemote)
         {
+            TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
+
             if(entity.isReady())
             {
-                this.isExploding = true;
                 entity.clearSlots();
                 world.setBlockToAir(pos);
 
                 igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-                this.isExploding = false;
             }
         }
     }
@@ -219,6 +206,7 @@ public class NukeMan extends BlockNukeBase {
             tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
             tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.manRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
         }
-        if (inventory != null && probe.isReady(inventory)) tooltip.add("§2[Is ready]§r");
+        if (inventory != null && probe.isReady(inventory))
+            tooltip.add("§2[Is ready]§r");
     }
 }

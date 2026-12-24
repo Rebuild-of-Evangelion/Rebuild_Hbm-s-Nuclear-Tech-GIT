@@ -2,7 +2,9 @@ package com.hbm.blocks.bomb;
 
 import java.util.List;
 
-import com.hbm.items.ModItems;
+import com.hbm.config.BombConfig;
+import com.hbm.entity.effect.EntityNukeTorex;
+import com.hbm.entity.logic.EntityBalefire;
 import com.hbm.util.I18nUtil;
 import com.hbm.tileentity.bomb.TileEntityNukeBalefire;
 import com.hbm.blocks.ModBlocks;
@@ -18,8 +20,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
@@ -29,6 +29,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukeBalefire extends BlockNukeBase {
 
@@ -126,23 +127,50 @@ public class NukeBalefire extends BlockNukeBase {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-        if (world.getRedstonePowerFromNeighbors(pos) > 0) {
-            explode(world, pos);
+        if (!world.isRemote) {
+            TileEntityNukeBalefire entity = (TileEntityNukeBalefire) world.getTileEntity(pos);
+
+            if (world.getRedstonePowerFromNeighbors(pos) > 0) {
+                if (entity.isReady()) {
+                    entity.clearSlots();
+                    world.setBlockToAir(pos);
+
+                    igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
+                }
+            }
         }
     }
 
     @Override
     public void explode(World world, BlockPos pos) {
-        if(!world.isRemote) {
-            TileEntityNukeBalefire bomb = (TileEntityNukeBalefire) world.getTileEntity(pos);
+        if (!world.isRemote) {
+            TileEntityNukeBalefire entity = (TileEntityNukeBalefire) world.getTileEntity(pos);
 
-            if(bomb.isLoaded()) {
-                // ========== Modified: Set detonation flag, then clear the block ==========
-                this.isExploding = true;
-                bomb.explode();
-                this.isExploding = false;
+            if (entity.isReady()) {
+                entity.clearSlots();
+                world.setBlockToAir(pos);
+
+                igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
             }
         }
+    }
+
+    public static boolean igniteTestBomb(World world, int x, int y, int z)
+    {
+        if (!world.isRemote) {
+            EntityBalefire bf = new EntityBalefire(world);
+            bf.posX = x + 0.5;
+            bf.posY = y + 0.5;
+            bf.posZ = z + 0.5;
+            bf.destructionRange = BombConfig.fstbmbRadius;
+            world.spawnEntity(bf);
+
+            if(BombConfig.enableNukeClouds) {
+                EntityNukeTorex.statFacBale(world, x + 0.5, y + 0.5, z + 0.5, BombConfig.fstbmbRadius);
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -152,57 +180,12 @@ public class NukeBalefire extends BlockNukeBase {
 
     @Override
     public void addInformation(ItemStack stack, World player, List<String> tooltip, ITooltipFlag advanced) {
+        TileEntityNukeBalefire probe = new TileEntityNukeBalefire();
+        ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
+
         tooltip.add("§a["+ I18nUtil.resolveKey("trait.balefirebomb")+"]"+"§r");
-        tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", 250)+"§r");
-
-        // ========== Modified: Check using isItemReady method ==========
-        if (isItemReady(stack)) {
+        tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.fstbmbRadius)+"§r");
+        if (inventory != null && probe.isReady(inventory))
             tooltip.add("§2[Is ready]§r");
-        }
     }
-
-    // ========== Modified: Correctly parse the NBT format of ItemStackHandler ==========
-    private boolean isItemReady(ItemStack stack) {
-        if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-            NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-
-            if (blockEntityTag.hasKey("inventory")) {
-                NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-                // Check if it contains the Items tag (the serialization format of ItemStackHandler)
-                if (inventoryTag.hasKey("Items")) {
-                    NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-                    // Check if the required items are present (based on TileEntityNukeBalefire's isLoaded logic)
-                    boolean hasEgg = false;
-                    boolean hasBattery = false;
-
-                    for (int i = 0; i < itemsList.tagCount(); i++) {
-                        NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-                        int slot = itemTag.getByte("Slot");
-
-                        // Check item ID (using registry name instead of string ID)
-                        String itemId = itemTag.getString("id");
-
-                        // Check corresponding items based on slot
-                        if (slot == 0 && itemId.equals(ModItems.egg_balefire.getRegistryName().toString())) {
-                            hasEgg = true;
-                        } else if (slot == 1) {
-                            // Check if the battery is fully charged
-                            if (itemId.equals(ModItems.battery_spark.getRegistryName().toString()) ||
-                                    itemId.equals(ModItems.battery_trixite.getRegistryName().toString())) {
-                                hasBattery = true;
-                            }
-                        }
-                    }
-
-                    // Return whether the isLoaded condition is met (requires egg and battery)
-                    return hasEgg && hasBattery;
-                }
-            }
-        }
-
-        return false;
-    }
-    // ========== End of modification ==========
 }

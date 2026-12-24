@@ -759,6 +759,7 @@ public class ItemRenderLibrary {
 			}
 			public void renderCommon() {
 				GL11.glTranslated(0.25, 0, 0);
+				GL11.glRotated(-90, 0, 1, 0);
 		        GlStateManager.shadeModel(GL11.GL_SMOOTH);
 		        bindTexture(ResourceManager.bomb_gadget_tex);
 		        ResourceManager.bomb_gadget.renderAll();

@@ -3,8 +3,10 @@ package com.hbm.config.gui;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import com.hbm.config.BedrockOreJsonConfig;
@@ -114,14 +116,20 @@ public class HbmConfigGui extends GuiConfig {
 					Configuration config = new Configuration(file);
 					config.load();
 					Consumer<Configuration> loader = CFG_LOADERS.get(name);
+					Map<String, Set<String>> whitelist = new HashMap<>();
 					if (loader != null) {
+						Configuration fresh = new Configuration();
+						loader.accept(fresh);
+						for (String cat : fresh.getCategoryNames()) {
+							whitelist.put(cat, new HashSet<>(fresh.getCategory(cat).keySet()));
+						}
 						loader.accept(config);
 					}
 					if (config.getCategoryNames().isEmpty()) {
 						list.add(new HbmCategoryElement(displayName, name, new ArrayList<>()));
 					} else {
 						configs.add(config);
-						list.add(buildCfgRootCategory(displayName, name, config));
+						list.add(buildCfgRootCategory(displayName, name, config, whitelist));
 					}
 				}
 			} else if (name.endsWith(".json")) {
@@ -133,16 +141,21 @@ public class HbmConfigGui extends GuiConfig {
 		return list;
 	}
 
-	private static IConfigElement buildCfgRootCategory(String displayName, String originalName, Configuration config) {
+	private static IConfigElement buildCfgRootCategory(String displayName, String originalName, Configuration config, Map<String, Set<String>> whitelist) {
 		List<IConfigElement> children = new ArrayList<>();
 		for (String categoryName : config.getCategoryNames()) {
-			if (config.getCategory(categoryName).getOrderedValues().isEmpty())
+			Set<String> registeredKeys = whitelist.get(categoryName);
+			if (registeredKeys == null || registeredKeys.isEmpty())
 				continue;
 			ConfigElement catElement = new ConfigElement(config.getCategory(categoryName));
 			List<IConfigElement> wrappedChildren = new ArrayList<>();
 			for (IConfigElement child : catElement.getChildElements()) {
+				if (!registeredKeys.contains(child.getName()))
+					continue;
 				wrappedChildren.add(new NameTransformedConfigElement(child));
 			}
+			if (wrappedChildren.isEmpty())
+				continue;
 			children.add(new HbmCategoryElement(
 					transformName(categoryName), categoryName, wrappedChildren));
 		}
@@ -155,7 +168,7 @@ public class HbmConfigGui extends GuiConfig {
 
 	static String transformName(String raw) {
 		raw = raw.replaceFirst("^\\d+(\\.[A-Za-z0-9]+)*_", "");
-		raw = raw.replaceAll("([a-z])([A-Z])", "$1 $2");
+		raw = raw.replaceAll("([a-z0-9])([A-Z])", "$1 $2");
 		raw = raw.replaceAll("([A-Z])([A-Z][a-z])", "$1 $2");
 		raw = raw.replace('_', ' ');
 		if (raw.length() > 0) {

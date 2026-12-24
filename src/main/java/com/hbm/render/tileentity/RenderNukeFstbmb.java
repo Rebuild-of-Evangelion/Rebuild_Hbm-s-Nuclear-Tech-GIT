@@ -44,7 +44,7 @@ public class RenderNukeFstbmb extends TileEntitySpecialRenderer<TileEntityNukeBa
         ResourceManager.bomb_fstbmb.renderPart("Balefire");
 
 
-        if(bf.loaded) {
+        if(bf.ready) {
 	        bindTexture(new ResourceLocation(RefStrings.MODID + ":textures/misc/glintBF.png"));
 	        RenderMiscEffects.renderClassicGlint(bf.getWorld(), partialTicks, ResourceManager.bomb_fstbmb, "Balefire", 0.0F, 0.8F, 0.15F, 5, 2F);
 

@@ -232,10 +232,10 @@ public class ItemStarterKit extends Item {
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_gadget), 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_core, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_explosive8, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_wireing, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.gadget_core, 1));
 			
 			giveHaz(world, player, 0);
 		}

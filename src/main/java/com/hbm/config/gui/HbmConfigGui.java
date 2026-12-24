@@ -168,7 +168,11 @@ public class HbmConfigGui extends GuiConfig {
 
 	static String transformName(String raw) {
 		raw = raw.replaceFirst("^\\d+(\\.[A-Za-z0-9]+)*_", "");
-		raw = raw.replaceAll("([a-z0-9])([A-Z])", "$1 $2");
+		raw = raw.replaceAll(
+				"([A-Za-z])(?=\\d{2,}(?=[A-Za-z]|$))"
+						+ "|(\\d{2,})(?=[A-Za-z])"
+						+ "|([a-z0-9])(?=[A-Z])",
+				"$1$2$3 ");
 		raw = raw.replaceAll("([A-Z])([A-Z][a-z])", "$1 $2");
 		raw = raw.replace('_', ' ');
 		if (raw.length() > 0) {

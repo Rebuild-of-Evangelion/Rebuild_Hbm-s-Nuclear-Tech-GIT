@@ -1,5 +1,6 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,10 +15,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukeBoy extends TileEntity {
+public class TileEntityNukeBoy extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory;
 	private String customName;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 
 	public TileEntityNukeBoy() {
 		inventory = new ItemStackHandler(5) {
@@ -62,14 +65,59 @@ public class TileEntityNukeBoy extends TileEntity {
 		return super.writeToNBT(compound);
 	}
 
+	public boolean isNSFilled() {
+		return isNSFilled(this.inventory);
+	}
+
+	public boolean isNSFilled(ItemStackHandler inventory) {
+		return inventory.getStackInSlot(0).getItem() == ModItems.boy_shielding;
+	}
+
+	public boolean isSUTFilled() {
+		return isSUTFilled(this.inventory);
+	}
+
+	public boolean isSUTFilled(ItemStackHandler inventory) {
+		return inventory.getStackInSlot(1).getItem() == ModItems.boy_target;
+	}
+
+	public boolean isUPFilled() {
+		return isUPFilled(this.inventory);
+	}
+
+	public boolean isUPFilled(ItemStackHandler inventory) {
+		return inventory.getStackInSlot(2).getItem() == ModItems.boy_bullet;
+	}
+
+	public boolean isPROPFilled() {
+		return isPROPFilled(this.inventory);
+	}
+
+	public boolean isPROPFilled(ItemStackHandler inventory) {
+		return inventory.getStackInSlot(3).getItem() == ModItems.boy_propellant;
+	}
+
+	public boolean isBIFilled() {
+		return isBIFilled(this.inventory);
+	}
+
+	public boolean isBIFilled(ItemStackHandler inventory) {
+		return inventory.getStackInSlot(4).getItem() == ModItems.boy_igniter;
+	}
+
 	public boolean isReady() {
-        return inventory.getStackInSlot(0).getItem() == ModItems.boy_shielding && inventory.getStackInSlot(1).getItem() == ModItems.boy_target && inventory.getStackInSlot(2).getItem() == ModItems.boy_bullet && inventory.getStackInSlot(3).getItem() == ModItems.boy_propellant && inventory.getStackInSlot(4).getItem() == ModItems.boy_igniter;
+		return isReady(this.inventory);
+	}
+
+	public boolean isReady(ItemStackHandler inventory) {
+        return isNSFilled(inventory) && isSUTFilled(inventory) && isUPFilled(inventory) && isPROPFilled(inventory) && isBIFilled(inventory);
     }
 
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++) {
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 
 	@Override
@@ -91,5 +139,29 @@ public class TileEntityNukeBoy extends TileEntity {
 	@Override
 	public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
 		return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

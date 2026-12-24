@@ -1,8 +1,7 @@
 package com.hbm.tileentity.bomb;
 
-import com.hbm.config.BombConfig;
-import com.hbm.entity.effect.EntityNukeTorex;
-import com.hbm.entity.logic.EntityBalefire;
+import com.hbm.blocks.bomb.NukeBalefire;
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 import com.hbm.lib.HBMSoundHandler;
 import com.hbm.tileentity.TileEntityMachineBase;
@@ -16,17 +15,34 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITickable {
+public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITickable, INBTSavingDropState {
 
-	public boolean loaded;
+	public boolean ready;
 	public boolean started;
 	public int timer;
-	
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
+
 	public TileEntityNukeBalefire() {
 		super(2);
 		timer = 18000;
+	}
+
+	@Override
+	public void readFromNBT(NBTTagCompound compound) {
+		started = compound.getBoolean("started");
+		timer = compound.getInteger("timer");
+		super.readFromNBT(compound);
+	}
+
+	@Override
+	public @NotNull NBTTagCompound writeToNBT(NBTTagCompound compound) {
+		compound.setBoolean("started", started);
+		compound.setInteger("timer", timer);
+		return super.writeToNBT(compound);
 	}
 
 	@Override
@@ -38,7 +54,7 @@ public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITi
 	public void update() {
 		if(!world.isRemote) {
 
-			if(!this.isLoaded()) {
+			if(!isReady()) {
 				started = false;
 			}
 
@@ -50,20 +66,20 @@ public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITi
 			}
 
 			if(timer <= 0) {
-				explode();
+				NukeBalefire.igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 			}
 
 			NBTTagCompound data = new NBTTagCompound();
 			data.setInteger("timer", timer);
-			data.setBoolean("loaded", this.isLoaded());
+			data.setBoolean("ready", isReady());
 			data.setBoolean("started", started);
 			networkPack(data, 250);
 		}
 	}
-	
+
 	public void handleButtonPacket(int value, int meta) {
 
-		if(meta == 0 && this.isLoaded()) {
+		if(meta == 0 && isReady()) {
 			world.playSound(null, pos.getX(), pos.getY(), pos.getZ(), HBMSoundHandler.fstbmbStart, SoundCategory.BLOCKS, 5.0F, 1.0F);
 			started = true;
 		}
@@ -71,58 +87,50 @@ public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITi
 		if(meta == 1)
 			timer = value * 20;
 	}
-	
+
 	@Override
 	public void networkUnpack(NBTTagCompound data) {
 		timer = data.getInteger("timer");
 		started = data.getBoolean("started");
-		loaded = data.getBoolean("loaded");
-	}
-	
-	public boolean isLoaded() {
-
-		return hasEgg() && hasBattery();
+		ready = data.getBoolean("ready");
 	}
 
-	public boolean hasEgg() {
+	public boolean isEggFilled() {
+
+		return isEggFilled(this.inventory);
+	}
+
+	public boolean isEggFilled(ItemStackHandler inventory) {
 
         return inventory.getStackInSlot(0).getItem() == ModItems.egg_balefire;
     }
 
-	public boolean hasBattery() {
+	public byte isBatteryFilled() {
 
-		return getBattery() > 0;
+		return isBatteryFilled(this.inventory);
 	}
 
-	public int getBattery() {
-		
+	public byte isBatteryFilled(ItemStackHandler inventory) {
+
 		if(inventory.getStackInSlot(1).getItem() == ModItems.battery_spark &&
-				((IBatteryItem)ModItems.battery_spark).getCharge(inventory.getStackInSlot(1)) == ((IBatteryItem)ModItems.battery_spark).getMaxCharge(inventory.getStackInSlot(1))) {
-			return 1;
-		}
-		if(inventory.getStackInSlot(1).getItem() == ModItems.battery_trixite &&
-				((IBatteryItem)ModItems.battery_trixite).getCharge(inventory.getStackInSlot(1)) == ((IBatteryItem)ModItems.battery_trixite).getMaxCharge(inventory.getStackInSlot(1))) {
-			return 2;
-		}
+				((IBatteryItem)ModItems.battery_spark).getCharge(inventory.getStackInSlot(1)) == ((IBatteryItem)ModItems.battery_spark).getMaxCharge(inventory.getStackInSlot(1)))
+			return 0;
 
-		return 0;
+		if(inventory.getStackInSlot(1).getItem() == ModItems.battery_trixite &&
+				((IBatteryItem)ModItems.battery_trixite).getCharge(inventory.getStackInSlot(1)) == ((IBatteryItem)ModItems.battery_trixite).getMaxCharge(inventory.getStackInSlot(1)))
+			return 1;
+
+		return -1;
 	}
 
-	public void explode() {
-		for(int i = 0; i < inventory.getSlots(); i++)
-			inventory.setStackInSlot(i, ItemStack.EMPTY);
+	public boolean isReady() {
 
-		world.destroyBlock(pos, false);
+		return isReady(this.inventory);
+	}
 
-		EntityBalefire bf = new EntityBalefire(world);
-		bf.posX = pos.getX() + 0.5;
-		bf.posY = pos.getY() + 0.5;
-		bf.posZ = pos.getZ() + 0.5;
-		bf.destructionRange = (int) 250;
-		world.spawnEntity(bf);
-		if(BombConfig.enableNukeClouds) {
-			EntityNukeTorex.statFacBale(world, pos.getX() + 0.5, pos.getY() + 5, pos.getZ() + 0.5, 250F);
-		}
+	public boolean isReady(ItemStackHandler inventory) {
+
+		return isEggFilled(inventory) && isBatteryFilled(inventory) != -1;
 	}
 
 	public String getMinutes() {
@@ -145,18 +153,13 @@ public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITi
 		return mins;
 	}
 
-	@Override
-	public void readFromNBT(NBTTagCompound compound) {
-		started = compound.getBoolean("started");
-		timer = compound.getInteger("timer");
-		super.readFromNBT(compound);
-	}
-	
-	@Override
-	public @NotNull NBTTagCompound writeToNBT(NBTTagCompound compound) {
-		compound.setBoolean("started", started);
-		compound.setInteger("timer", timer);
-		return super.writeToNBT(compound);
+	public void clearSlots() {
+
+		for(int i = 0; i < inventory.getSlots(); i++)
+		{
+			inventory.setStackInSlot(i, ItemStack.EMPTY);
+		}
+		this.hasBeenCleared = true;
 	}
 	
 	@Override
@@ -169,5 +172,29 @@ public class TileEntityNukeBalefire extends TileEntityMachineBase implements ITi
 	public double getMaxRenderDistanceSquared()
 	{
 		return 65536.0D;
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

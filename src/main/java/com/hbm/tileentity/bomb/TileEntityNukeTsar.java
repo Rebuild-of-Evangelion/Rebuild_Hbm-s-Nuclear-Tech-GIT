@@ -1,5 +1,6 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,10 +15,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukeTsar extends TileEntity {
+public class TileEntityNukeTsar extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory;
 	private String customName;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 	
 	public TileEntityNukeTsar() {
 		inventory = new ItemStackHandler(12){
@@ -76,7 +79,7 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public boolean isUCDTFilled(ItemStackHandler inventory){
-		return inventory.getStackInSlot(5) != ItemStack.EMPTY && inventory.getStackInSlot(5).getItem() == ModItems.mike_core;
+		return inventory.getStackInSlot(5).getItem() == ModItems.mike_core;
 	}
 
 	public boolean isDTFilled(){
@@ -84,7 +87,7 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public boolean isDTFilled(ItemStackHandler inventory){
-		return inventory.getStackInSlot(6) != ItemStack.EMPTY && inventory.getStackInSlot(6).getItem() == ModItems.mike_deut;
+		return inventory.getStackInSlot(6).getItem() == ModItems.mike_deut;
 	}
 
 	public byte isTriggerReady() {
@@ -92,23 +95,23 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public byte isTriggerReady(ItemStackHandler inventory) {
-		if((this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) &&
-				inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core &&
-				this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
-				&& (this.isLensFilled(7, inventory) && this.isLensFilled(8, inventory) &&
-				(inventory.getStackInSlot(9) != ItemStack.EMPTY && inventory.getStackInSlot(9).getItem() == ModItems.man_core) &&
-				this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory)))
+		if((isLensFilled(0, inventory) && isLensFilled(1, inventory) &&
+				inventory.getStackInSlot(2).getItem() == ModItems.man_core &&
+				isLensFilled(3, inventory) && isLensFilled(4, inventory))
+				&& (isLensFilled(7, inventory) && isLensFilled(8, inventory) &&
+				(inventory.getStackInSlot(9).getItem() == ModItems.man_core) &&
+				isLensFilled(10, inventory) && isLensFilled(11, inventory)))
 		{
 				return 1;
 		}
-		else if(inventory.getStackInSlot(2) != ItemStack.EMPTY && inventory.getStackInSlot(2).getItem() == ModItems.man_core)
+		else if(inventory.getStackInSlot(2).getItem() == ModItems.man_core)
 		{
-			if(this.isLensFilled(0, inventory) && this.isLensFilled(1, inventory) && this.isLensFilled(3, inventory) && this.isLensFilled(4, inventory))
+			if(isLensFilled(0, inventory) && isLensFilled(1, inventory) && isLensFilled(3, inventory) && isLensFilled(4, inventory))
 				return 0;
 		}
-		else if(inventory.getStackInSlot(9) != ItemStack.EMPTY && inventory.getStackInSlot(9).getItem() == ModItems.man_core)
+		else if(inventory.getStackInSlot(9).getItem() == ModItems.man_core)
 		{
-			if(this.isLensFilled(7, inventory) && this.isLensFilled(8, inventory) && this.isLensFilled(10, inventory) && this.isLensFilled(11, inventory))
+			if(isLensFilled(7, inventory) && isLensFilled(8, inventory) && isLensFilled(10, inventory) && isLensFilled(11, inventory))
 				return 0;
 		}
 		return -1;
@@ -119,7 +122,7 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public boolean isFusionReady(ItemStackHandler inventory) {
-		if(this.isTriggerReady(inventory) != -1) return this.isUCDTFilled(inventory) && this.isDTFilled(inventory);
+		if(isTriggerReady(inventory) != -1) return isUCDTFilled(inventory) && isDTFilled(inventory);
 		return false;
 	}
 
@@ -128,7 +131,7 @@ public class TileEntityNukeTsar extends TileEntity {
 	}
 
 	public boolean isFullyReady(ItemStackHandler inventory) {
-        return this.isTriggerReady(inventory) == 1 && this.isFusionReady(inventory);
+        return isTriggerReady(inventory) == 1 && isFusionReady(inventory);
     }
 	
 	public void clearSlots() {
@@ -136,6 +139,7 @@ public class TileEntityNukeTsar extends TileEntity {
 		{
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 	
 	@Override
@@ -158,5 +162,29 @@ public class TileEntityNukeTsar extends TileEntity {
 	@Override
 	public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
 		return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

@@ -1,5 +1,6 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,11 +15,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukeN2 extends TileEntity {
+public class TileEntityNukeN2 extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory;
 	private String customName;
     public int charges = 0;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 
     public TileEntityNukeN2() {
 		inventory = new ItemStackHandler(12){
@@ -73,6 +76,10 @@ public class TileEntityNukeN2 extends TileEntity {
 	}
 
     public int countCharges() {
+		return countCharges(this.inventory);
+	}
+
+	public int countCharges(ItemStackHandler inventory) {
 		int charges = 0;
 		for(int i = 0; i < 12; i++){
 			if(inventory.getStackInSlot(i).getItem() == ModItems.n2_charge)
@@ -80,17 +87,13 @@ public class TileEntityNukeN2 extends TileEntity {
 		}
 		return charges;
 	}
-
-	
-    public boolean isReady() {
-		return countCharges() > 0;
-	}
 	
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++)
 		{
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 	
 	@Override
@@ -113,5 +116,29 @@ public class TileEntityNukeN2 extends TileEntity {
 	@Override
 	public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
 		return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(inventory) : super.getCapability(capability, facing);
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

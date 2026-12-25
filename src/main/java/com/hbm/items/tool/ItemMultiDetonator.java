@@ -39,7 +39,6 @@ public class ItemMultiDetonator extends Item {
 	@Override
 	public void addInformation(ItemStack stack, World worldIn, List<String> list, ITooltipFlag flagIn) {
 		list.add(I18nUtil.resolveKey("desc.callmultdet1"));
-		list.add(I18nUtil.resolveKey("desc.calldet2"));
 		list.add(I18nUtil.resolveKey("desc.callmultdet2"));
 		
 		if(stack.getTagCompound() == null || getLocations(stack) == null)

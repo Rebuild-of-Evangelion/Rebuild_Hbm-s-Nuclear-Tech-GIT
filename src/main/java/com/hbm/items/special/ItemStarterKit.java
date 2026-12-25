@@ -420,16 +420,16 @@ public class ItemStarterKit extends Item {
 		{
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_fleija), 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_igniter, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_igniter, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.fleija_core, 1));
 			
 			giveHaz(world, player, 2);
 		}
@@ -438,14 +438,14 @@ public class ItemStarterKit extends Item {
 		{
 			player.inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(ModBlocks.nuke_solinium), 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_core, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_propellant, 1));
+			player.inventory.addItemStackToInventory(new ItemStack(ModItems.solinium_igniter, 1));
 			
 			giveHaz(world, player, 1);
 		}

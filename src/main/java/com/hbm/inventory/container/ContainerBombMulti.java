@@ -19,9 +19,9 @@ public class ContainerBombMulti extends Container {
 		
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 44, 26));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 62, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 80, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 44, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 62, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 44, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 62, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 80, 26));
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 80, 44));
 		
 		for(int i = 0; i < 3; i++)
@@ -50,11 +50,11 @@ public class ContainerBombMulti extends Container {
 			var3 = var5.copy();
 			
             if (par2 <= 5) {
-				if (!this.mergeItemStack(var5, 6, this.inventorySlots.size(), true))
+				if (!this.mergeItemStack(var5, 6, this.inventorySlots.size(), false))
 				{
 					return ItemStack.EMPTY;
 				}
-			} else {
+			} else if (!this.mergeItemStack(var5, 0, 6, false)){
 				return ItemStack.EMPTY;
 			}
             
@@ -75,5 +75,4 @@ public class ContainerBombMulti extends Container {
 	public boolean canInteractWith(EntityPlayer player) {
 		return bombMulti.isUseableByPlayer(player);
 	}
-
 }

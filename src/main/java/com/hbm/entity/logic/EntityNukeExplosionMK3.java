@@ -32,7 +32,7 @@ import net.minecraft.world.World;
 
 @Spaghetti("why???")
 public class EntityNukeExplosionMK3 extends EntityChunky {
-	
+
 	public int age = 0;
 	public int destructionRange = 0;
 	public ExplosionNukeAdvanced exp;
@@ -61,7 +61,6 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
 		did2 = nbt.getBoolean("did2");
 		waste = nbt.getBoolean("waste");
 		extType = nbt.getInteger("extType");
-		
 		long time = nbt.getLong("milliTime");
 		
 		if(BombConfig.limitExplosionLifespan > 0 && System.currentTimeMillis() - time > BombConfig.limitExplosionLifespan * 1000L)
@@ -75,7 +74,6 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
     		vap = new ExplosionNukeAdvanced((int)this.posX, (int)this.posY, (int)this.posZ, this.world, (int)(this.destructionRange * 2.5), this.coefficient, 1);
 			vap.readFromNbt(nbt, "vap_");
     	} else {
-
     		if(extType == 0) {
     			expl = new ExplosionFleija((int)this.posX, (int)this.posY, (int)this.posZ, this.world, this.destructionRange, this.coefficient, this.coefficient2);
 				expl.readFromNbt(nbt, "expl_");
@@ -89,9 +87,7 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
     			dry.readFromNbt(nbt, "dry_");
     		}
     	}
-    	
     	this.did = true;
-		
 	}
 
 	@Override
@@ -105,7 +101,6 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
 		nbt.setBoolean("did2", did2);
 		nbt.setBoolean("waste", waste);
 		nbt.setInteger("extType", extType);
-		
 		nbt.setLong("milliTime", System.currentTimeMillis());
     	
 		if(exp != null)
@@ -136,6 +131,13 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
 			this.setDead();
 			return;
 		}
+
+		boolean craterDone = false;
+		boolean vaporDone = false;
+		double nlimit = 4.0D * this.destructionRange * this.destructionRange;
+		double processed = (age + 1) * (speed - age / 2.0D);
+		double progress = Math.min(1.0D, processed / nlimit);
+		double blastRange = this.destructionRange * Math.sqrt(progress);
         
         if(!this.did)
         {
@@ -145,8 +147,8 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
         	if(this.waste)
         	{
             	exp = new ExplosionNukeAdvanced((int)this.posX, (int)this.posY, (int)this.posZ, this.world, this.destructionRange, this.coefficient, 0);
+				vap = new ExplosionNukeAdvanced((int)this.posX, (int)this.posY, (int)this.posZ, this.world, (int)(this.destructionRange * 2.5), this.coefficient, 1);
         		wst = new ExplosionNukeAdvanced((int)this.posX, (int)this.posY, (int)this.posZ, this.world, (int)(this.destructionRange * 1.8), this.coefficient, 2);
-        		vap = new ExplosionNukeAdvanced((int)this.posX, (int)this.posY, (int)this.posZ, this.world, (int)(this.destructionRange * 2.5), this.coefficient, 1);
         	} else {
         		if(extType == 0)
         			expl = new ExplosionFleija((int)this.posX, (int)this.posY, (int)this.posZ, this.world, this.destructionRange, this.coefficient, this.coefficient2);
@@ -155,24 +157,17 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
         		if(extType == 2)
         			dry = new ExplosionDrying((int)this.posX, (int)this.posY, (int)this.posZ, this.world, this.destructionRange, this.coefficient, this.coefficient2);
         	}
-        	
         	this.did = true;
         }
         
-        speed += 1;	//increase speed to keep up with expansion
-        
-        boolean flag = false;
-        boolean flag3 = false;
-        
         for(int i = 0; i < this.speed; i++)
         {
-        	if(waste) {
-        		flag = exp.update();
-        		flag3 = vap.update();
+        	if(this.waste) {
+        		craterDone = exp.update();
+        		vaporDone = vap.update();
+				if (wst != null) wst.update();
         		
-        		if(flag3) {
-                    this.setDead();
-        		}
+        		if (vaporDone) this.setDead();
         	} else {
         		if(extType == 0 && expl.update()) this.setDead();
         		if(extType == 1 && sol.update()) this.setDead();
@@ -180,33 +175,34 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
         	}
         }
         	
-        if(!flag)
+        if(!craterDone)
         {
         	this.world.playSound(this.posX, this.posY, this.posZ, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.AMBIENT, 10000.0F, 0.8F + this.rand.nextFloat() * 0.2F, true);
         	if(waste || extType != 1) {
-        		ContaminationUtil.radiate(this.world, this.posX, this.posY, this.posZ, this.destructionRange, 25000F, 0F, 0F, this.destructionRange * 20000F, age);
+        		ContaminationUtil.radiate(this.world, this.posX, this.posY, this.posZ, this.destructionRange, 25000F, 0F, 0F, this.destructionRange * 20000F, blastRange);
         	} else {
         		ContaminationUtil.radiate(world, posX, posY, posZ, this.destructionRange, 2500000F);
         	}
         } else {
-			if (!did2 && waste) {
+			if (!this.did2 && this.waste) {
 				EntityFalloutRain fallout = new EntityFalloutRain(this.world, (int)(this.destructionRange * 1.8) * 10);
 				fallout.posX = this.posX;
 				fallout.posY = this.posY;
 				fallout.posZ = this.posZ;
-				fallout.setScale((int)(this.destructionRange * 1.8), this.destructionRange+16);
+				fallout.setScale((int)(this.destructionRange * 1.8), this.destructionRange + 16);
 
 				this.world.spawnEntity(fallout);
-				did2 = true;
+				this.did2 = true;
         	}
         }
-        age++;
+        this.age ++;
+		this.speed ++;
     }
 
 	public static HashMap<ATEntry, Long> at = new HashMap<>();
 
 	private static void createParticle(World world, int dim, double x, double y, double z, float r, float g, float b) {
-		world.playSound(null, x+0.5D, y+0.5D, z+0.5D, HBMSoundHandler.ufoBlast, SoundCategory.HOSTILE, 15.0F, 1.0F);
+		world.playSound(null, x + 0.5D, y + 0.5D, z + 0.5D, HBMSoundHandler.ufoBlast, SoundCategory.HOSTILE, 15.0F, 1.0F);
 						
 		NBTTagCompound data = new NBTTagCompound();
 		data.setString("type", "plasmablast");
@@ -214,7 +210,7 @@ public class EntityNukeExplosionMK3 extends EntityChunky {
 		data.setFloat("g", g);
 		data.setFloat("b", b);
 		data.setFloat("scale", 7.5F);
-		PacketDispatcher.wrapper.sendToAllAround(new AuxParticlePacketNT(data, x+0.5D, y+0.5D, z+0.5D), new TargetPoint(dim, x, y, z, 150));
+		PacketDispatcher.wrapper.sendToAllAround(new AuxParticlePacketNT(data, x + 0.5D, y + 0.5D, z + 0.5D), new TargetPoint(dim, x, y, z, 150));
 	}
 
 	public static boolean isJammed(World world, Entity entity) {

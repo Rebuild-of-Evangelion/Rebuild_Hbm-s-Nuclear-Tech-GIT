@@ -48,14 +48,14 @@ public class GUINukeSolinium extends GuiContainer {
 
 		for(int i = 0; i <= 8; i++)
 		{
-			if(testNuke.isSOLPIFilled(i)) switch(i)
+			if(testNuke.isPIFilled(i)) switch(i)
 			{
 				case 0: drawTexturedModalRect(guiLeft + 24, guiTop + 84, 0, 222, 22, 14); break;
 				case 3: drawTexturedModalRect(guiLeft + 94, guiTop + 84, 70, 222, 22, 14); break;
 				case 5: drawTexturedModalRect(guiLeft + 24, guiTop + 98, 0, 236, 22, 14); break;
 				case 8: drawTexturedModalRect(guiLeft + 94, guiTop + 98, 70, 236, 22, 14); break;
 			}
-			if(testNuke.isSOLCCFilled(i)) switch(i)
+			if(testNuke.isPROPFilled(i)) switch(i)
 			{
 				case 1: drawTexturedModalRect(guiLeft + 46, guiTop + 84, 22, 222, 18, 14); break;
 				case 2: drawTexturedModalRect(guiLeft + 76, guiTop + 84, 52, 222, 18, 14); break;
@@ -64,7 +64,7 @@ public class GUINukeSolinium extends GuiContainer {
 			}
 		}
 		
-		if(testNuke.isSSSOLCFilled(4))
+		if(testNuke.isCoreFilled(4))
 			drawTexturedModalRect(guiLeft + 64, guiTop + 84, 40, 222, 12, 28);
 		
 		if(testNuke.isReady())

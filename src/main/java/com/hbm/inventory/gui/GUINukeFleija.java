@@ -3,7 +3,6 @@ package com.hbm.inventory.gui;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.inventory.container.ContainerNukeFleija;
-import com.hbm.items.ModItems;
 import com.hbm.lib.RefStrings;
 import com.hbm.tileentity.bomb.TileEntityNukeFleija;
 
@@ -40,62 +39,30 @@ public class GUINukeFleija extends GuiContainer {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		
-		if(this.testNuke.inventory.getStackInSlot(0).getItem() == ModItems.fleija_igniter)
+
+		for(int i = 0; i <= 10; i++)
 		{
-			drawTexturedModalRect(guiLeft + 7, guiTop + 88, 176, 0, 30, 20);
+			if(testNuke.isPIFilled(i)) switch(i)
+			{
+				case 0: drawTexturedModalRect(guiLeft + 7, guiTop + 88, 176, 0, 30, 20); break;
+				case 10: drawTexturedModalRect(guiLeft + 139, guiTop + 88, 206, 0, 30, 20); break;
+			}
+			if(testNuke.isPROPFilled(i)) switch(i)
+			{
+				case 1: drawTexturedModalRect(guiLeft + 57, guiTop + 77, 176, 62, 18, 14); break;
+				case 2: drawTexturedModalRect(guiLeft + 57, guiTop + 91, 176, 76, 18, 14); break;
+				case 3: drawTexturedModalRect(guiLeft + 57, guiTop + 105, 176, 90, 18, 14); break;
+			}
+			if(testNuke.isU2CFilled(i)) switch(i)
+			{
+				case 4: drawTexturedModalRect(guiLeft + 85, guiTop + 77, 176, 20, 18, 15); break;
+				case 5: drawTexturedModalRect(guiLeft + 85, guiTop + 92, 176, 35, 18, 12); break;
+				case 6: drawTexturedModalRect(guiLeft + 85, guiTop + 104, 176, 47, 18, 15); break;
+				case 7: drawTexturedModalRect(guiLeft + 103, guiTop + 77, 194, 20, 18, 15); break;
+				case 8: drawTexturedModalRect(guiLeft + 103, guiTop + 92, 194, 35, 18, 12); break;
+				case 9: drawTexturedModalRect(guiLeft + 103, guiTop + 104, 194, 47, 18, 15); break;
+			}
 		}
-		
-		if(this.testNuke.inventory.getStackInSlot(1).getItem() == ModItems.fleija_igniter)
-		{
-			drawTexturedModalRect(guiLeft + 139, guiTop + 88, 206, 0, 30, 20);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(2).getItem() == ModItems.fleija_propellant)
-		{
-			drawTexturedModalRect(guiLeft + 57, guiTop + 77, 176, 62, 18, 14);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(3).getItem() == ModItems.fleija_propellant)
-		{
-			drawTexturedModalRect(guiLeft + 57, guiTop + 91, 176, 76, 18, 14);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(4).getItem() == ModItems.fleija_propellant)
-		{
-			drawTexturedModalRect(guiLeft + 57, guiTop + 105, 176, 90, 18, 14);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(5).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 85, guiTop + 77, 176, 20, 18, 15);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(6).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 103, guiTop + 77, 194, 20, 18, 15);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(7).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 85, guiTop + 92, 176, 35, 18, 12);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(8).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 103, guiTop + 92, 194, 35, 18, 12);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(9).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 85, guiTop + 104, 176, 47, 18, 15);
-		}
-		
-		if(this.testNuke.inventory.getStackInSlot(10).getItem() == ModItems.fleija_core)
-		{
-			drawTexturedModalRect(guiLeft + 103, guiTop + 104, 194, 47, 18, 15);
-		}
-		
 	}
 	
 	@Override
@@ -103,5 +70,4 @@ public class GUINukeFleija extends GuiContainer {
 		super.drawScreen(mouseX, mouseY, partialTicks);
 		this.renderHoveredToolTip(mouseX, mouseY);
 	}
-
 }

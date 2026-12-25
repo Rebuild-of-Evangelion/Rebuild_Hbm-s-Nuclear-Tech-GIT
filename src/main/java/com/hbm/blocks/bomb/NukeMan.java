@@ -97,21 +97,8 @@ public class NukeMan extends BlockNukeBase {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-        if (!world.isRemote)
-        {
-            TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
-
-            if (world.getRedstonePowerFromNeighbors(pos) > 0)
-            {
-                if (entity.isReady())
-                {
-                    entity.clearSlots();
-                    world.setBlockToAir(pos);
-
-                    igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-                }
-            }
-        }
+        if (!world.isRemote && world.getRedstonePowerFromNeighbors(pos) > 0)
+            igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
@@ -144,22 +131,21 @@ public class NukeMan extends BlockNukeBase {
         return false;
     }
 
-
-    public boolean igniteTestBomb(World world, int x, int y, int z)
-    {
+    public void igniteTestBomb(World world, int x, int y, int z) {
         if (!world.isRemote) {
+            BlockPos pos = new BlockPos(x, y, z);
+            TileEntityNukeMan bomb = (TileEntityNukeMan) world.getTileEntity(pos);
 
-            if(world.getTileEntity(new BlockPos(x, y, z)) instanceof TileEntityNukeMan)
-                ((TileEntityNukeMan)world.getTileEntity(new BlockPos(x, y, z))).clearSlots();
-            world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+            if (bomb.isReady()) {
+                bomb.clearSlots();
+                world.setBlockToAir(pos);
 
-            world.spawnEntity(EntityNukeExplosionMK5.statFac(world, BombConfig.manRadius, x + 0.5, y + 0.5, z + 0.5));
-            if (BombConfig.enableNukeClouds) {
-                EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, BombConfig.manRadius);
+                world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+                world.spawnEntity(EntityNukeExplosionMK5.statFac(world, BombConfig.manRadius, x + 0.5, y + 0.5, z + 0.5));
+                if (BombConfig.enableNukeClouds)
+                    EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, BombConfig.manRadius);
             }
         }
-
-        return false;
     }
 
     @Override
@@ -182,17 +168,7 @@ public class NukeMan extends BlockNukeBase {
     @Override
     public void explode(World world, BlockPos pos) {
         if (!world.isRemote)
-        {
-            TileEntityNukeMan entity = (TileEntityNukeMan) world.getTileEntity(pos);
-
-            if(entity.isReady())
-            {
-                entity.clearSlots();
-                world.setBlockToAir(pos);
-
-                igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-            }
-        }
+            igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
@@ -200,11 +176,11 @@ public class NukeMan extends BlockNukeBase {
         TileEntityNukeMan probe = new TileEntityNukeMan();
         ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-        tooltip.add("§2["+ I18nUtil.resolveKey("trait.nuclearbomb")+"]"+"§r");
-        tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.manRadius)+"§r");
+        tooltip.add("§2[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]§r");
+        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.manRadius) + "§r");
         if (!BombConfig.disableNuclear) {
-            tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
-            tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.manRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
+            tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "]§r");
+            tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.manRadius * (1 + BombConfig.falloutRange / 100.0))) + "§r");
         }
         if (inventory != null && probe.isReady(inventory))
             tooltip.add("§2[Is ready]§r");

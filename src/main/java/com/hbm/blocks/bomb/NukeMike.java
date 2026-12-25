@@ -85,51 +85,34 @@ public class NukeMike extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		if (!worldIn.isRemote) {
-			TileEntityNukeMike entity = (TileEntityNukeMike) worldIn.getTileEntity(pos);
-
-			if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
-				if (entity.isFullyReady()) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.mikeRadius);
-				} else if (entity.isTriggerReady() == 0) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-				}
-			}
-		}
+		if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 
-	public boolean igniteTestBomb(World world, int x, int y, int z, int r) {
-		if(!world.isRemote) {
-			world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukeMike bomb = (TileEntityNukeMike) world.getTileEntity(pos);
+			boolean isFullyReady = bomb.isFullyReady();
+			byte isTriggerReady = bomb.isTriggerReady();
+			int radius = isFullyReady ? BombConfig.mikeRadius : BombConfig.manRadius;
 
-			world.spawnEntity(EntityNukeExplosionMK5.statFac(world, r, x + 0.5, y + 0.5, z + 0.5));
-			if(BombConfig.enableNukeClouds) {
-				EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, r);
+			if (isFullyReady || isTriggerReady == 0) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+				world.spawnEntity(EntityNukeExplosionMK5.statFac(world, radius, x + 0.5, y + 0.5, z + 0.5));
+				if (BombConfig.enableNukeClouds)
+					EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, radius);
 			}
 		}
-
-		return false;
 	}
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		if (!world.isRemote) {
-			TileEntityNukeMike entity = (TileEntityNukeMike) world.getTileEntity(pos);
-
-			if (entity.isFullyReady()) {
-				entity.clearSlots();
-				world.setBlockToAir(pos);
-				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), BombConfig.mikeRadius);
-			} else if (entity.isTriggerReady() == 0) {
-				entity.clearSlots();
-				world.setBlockToAir(pos);
-				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-			}
-		}
+		if (!world.isRemote)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
 	@Override
@@ -200,11 +183,11 @@ public class NukeMike extends BlockNukeBase {
 		TileEntityNukeMike probe = new TileEntityNukeMike();
 		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-		tooltip.add("§6["+ I18nUtil.resolveKey("trait.thermobomb")+"]"+"§r");
-		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.mikeRadius)+"§r");
+		tooltip.add("§6[" + I18nUtil.resolveKey("trait.thermobomb") + "]§r");
+		tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.mikeRadius) + "§r");
 		if (!BombConfig.disableNuclear) {
-			tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.mikeRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
+			tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "]§r");
+			tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.mikeRadius * (1 + BombConfig.falloutRange / 100.0))) + "§r");
 		}
 		if (inventory != null) {
 			if (probe.isFullyReady(inventory)) {

@@ -84,46 +84,32 @@ public class NukeN2 extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		if (!worldIn.isRemote) {
-			TileEntityNukeN2 entity = (TileEntityNukeN2) worldIn.getTileEntity(pos);
-			int charges = entity.countCharges();
-
-			if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
-				if (charges > 0) {
-					this.explode(worldIn, pos);
-				}
-			}
-		}
+		if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
-	public boolean igniteTestBomb(World world, int x, int y, int z, int r)
-	{
-		if (!world.isRemote)
-		{
-			world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukeN2 bomb = (TileEntityNukeN2) world.getTileEntity(pos);
+			int radius = (int) (BombConfig.n2Radius * bomb.countCharges() / 12.0);
 
-	    	world.spawnEntity(EntityNukeExplosionMK5.statFacNoRad(world, r, x + 0.5, y + 0.5, z + 0.5));
-			if(BombConfig.enableNukeClouds) {
-				EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, r);
+			if (radius > 0) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+				world.spawnEntity(EntityNukeExplosionMK5.statFacNoRad(world, radius, x + 0.5, y + 0.5, z + 0.5));
+				if(BombConfig.enableNukeClouds)
+					EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, radius);
 			}
     	}
-    	
-		return false;
 	}
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		if (!world.isRemote) {
-			TileEntityNukeN2 entity = (TileEntityNukeN2) world.getTileEntity(pos);
-			int charges = entity.countCharges();
-
-			if (charges > 0) {
-				entity.clearSlots();
-				world.setBlockToAir(pos);
-
-				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), (int)(BombConfig.n2Radius*charges/12F));
-			}
-		}
+		if (!world.isRemote)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
 	@Override
@@ -194,16 +180,14 @@ public class NukeN2 extends BlockNukeBase {
 		TileEntityNukeN2 probe = new TileEntityNukeN2();
 		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-		tooltip.add("§c["+ I18nUtil.resolveKey("trait.extremebomb")+"]§r");
-		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.n2Radius)+"§r");
+		tooltip.add("§c[" + I18nUtil.resolveKey("trait.extremebomb") + "]§r");
+		tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.n2Radius) + "§r");
 		if (inventory != null) {
-			int charges = probe.countCharges(inventory);
-			if (charges > 0) {
-				int explosionRadius = (int)(BombConfig.n2Radius * charges / 12F);
-				tooltip.add(" §e(Current radius: " + explosionRadius + ")§r");
-			}
+			int radius = (int) (BombConfig.n2Radius * probe.countCharges(inventory) / 12.0);
+			if (radius > 0)
+				tooltip.add(" §e(Current radius: " + radius + " m)§r");
 		}
 		tooltip.add("");
-		tooltip.add("§e"+I18nUtil.resolveKey("desc.chargeadds", (int)(BombConfig.n2Radius/12))+"§r");
+		tooltip.add("§e" + I18nUtil.resolveKey("desc.chargeadds", (int) (BombConfig.n2Radius / 12.0)) + "§r");
 	}
 }

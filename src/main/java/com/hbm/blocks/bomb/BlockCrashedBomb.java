@@ -242,27 +242,27 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
 	@Override
 	public void addInformation(ItemStack stack, World player, List<String> tooltip, ITooltipFlag advanced) {
         if(stack.getItemDamage() == 0) {
-            tooltip.add("§a[" + I18nUtil.resolveKey("trait.balefirebomb") + "]" + "§r");
+            tooltip.add("§a[" + I18nUtil.resolveKey("trait.balefirebomb") + "]§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.fatmanRadius * 1.25)) + "§r");
             tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 1) {
-            tooltip.add("§c[" + I18nUtil.resolveKey("trait.extremebomb") + "]" + "§r");
+            tooltip.add("§c[" + I18nUtil.resolveKey("trait.extremebomb") + "]§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 40) + "§r");
             tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 2) {
-            tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]" + "§r");
+            tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 35) + "§r");
             if(!BombConfig.disableNuclear){
                 tooltip.add("§a["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");
-                tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int)(35*(1+BombConfig.falloutRange/100.0)))+"§r");
+                tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int) (35 * (1 + BombConfig.falloutRange / 100.0))) + "§r");
             }
             tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         } else if(stack.getItemDamage() == 3) {
-            tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]" + "§r");
+            tooltip.add("§a[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]§r");
             tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", 25) + "§r");
             if(!BombConfig.disableNuclear){
                 tooltip.add("§a["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");
-                tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int)(25*(1+BombConfig.falloutRange/100.0)))+"§r");
+                tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius",(int) (25 * (1 + BombConfig.falloutRange / 100.0))) + "§r");
             }
             tooltip.add("§c[" + I18nUtil.resolveKey("trait.drop") + "]"+ "§r");
         }
@@ -276,7 +276,6 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
 
 	public void explode(World world, BlockPos pos, int type) {
 		if (!world.isRemote) {
-
             int x = pos.getX();
             int y = pos.getY();
             int z = pos.getZ();

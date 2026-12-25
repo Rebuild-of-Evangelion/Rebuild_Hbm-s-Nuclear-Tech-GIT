@@ -18,6 +18,7 @@ import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.block.material.Material;
@@ -26,6 +27,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -127,50 +129,36 @@ public class NukeBalefire extends BlockNukeBase {
 
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-        if (!world.isRemote) {
-            TileEntityNukeBalefire entity = (TileEntityNukeBalefire) world.getTileEntity(pos);
-
-            if (world.getRedstonePowerFromNeighbors(pos) > 0) {
-                if (entity.isReady()) {
-                    entity.clearSlots();
-                    world.setBlockToAir(pos);
-
-                    igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-                }
-            }
-        }
+        if (!world.isRemote && world.getRedstonePowerFromNeighbors(pos) > 0)
+            igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
     public void explode(World world, BlockPos pos) {
-        if (!world.isRemote) {
-            TileEntityNukeBalefire entity = (TileEntityNukeBalefire) world.getTileEntity(pos);
-
-            if (entity.isReady()) {
-                entity.clearSlots();
-                world.setBlockToAir(pos);
-
-                igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-            }
-        }
+        if (!world.isRemote)
+            igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static boolean igniteTestBomb(World world, int x, int y, int z)
-    {
+    public static void igniteTestBomb(World world, int x, int y, int z) {
         if (!world.isRemote) {
-            EntityBalefire bf = new EntityBalefire(world);
-            bf.posX = x + 0.5;
-            bf.posY = y + 0.5;
-            bf.posZ = z + 0.5;
-            bf.destructionRange = BombConfig.fstbmbRadius;
-            world.spawnEntity(bf);
+            BlockPos pos = new BlockPos(x, y, z);
+            TileEntityNukeBalefire bomb = (TileEntityNukeBalefire) world.getTileEntity(pos);
 
-            if(BombConfig.enableNukeClouds) {
-                EntityNukeTorex.statFacBale(world, x + 0.5, y + 0.5, z + 0.5, BombConfig.fstbmbRadius);
+            if (bomb.isReady()) {
+                bomb.clearSlots();
+                world.setBlockToAir(pos);
+
+                world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+                EntityBalefire bf = new EntityBalefire(world);
+                bf.posX = x + 0.5;
+                bf.posY = y + 0.5;
+                bf.posZ = z + 0.5;
+                bf.destructionRange = BombConfig.fstbmbRadius;
+                world.spawnEntity(bf);
+                if(BombConfig.enableNukeClouds)
+                    EntityNukeTorex.statFacBale(world, x + 0.5, y + 0.5, z + 0.5, BombConfig.fstbmbRadius);
             }
         }
-
-        return false;
     }
 
     @Override
@@ -183,8 +171,8 @@ public class NukeBalefire extends BlockNukeBase {
         TileEntityNukeBalefire probe = new TileEntityNukeBalefire();
         ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-        tooltip.add("§a["+ I18nUtil.resolveKey("trait.balefirebomb")+"]"+"§r");
-        tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.fstbmbRadius)+"§r");
+        tooltip.add("§a[" + I18nUtil.resolveKey("trait.balefirebomb") + "]§r");
+        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.fstbmbRadius) + "§r");
         if (inventory != null && probe.isReady(inventory))
             tooltip.add("§2[Is ready]§r");
     }

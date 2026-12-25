@@ -85,72 +85,35 @@ public class NukeTsar extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		if (!worldIn.isRemote) {
-			TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
-			boolean isFullyReady = entity.isFullyReady();
-			boolean isFusionReady = entity.isFusionReady();
-			byte isTriggerReady = entity.isTriggerReady();
-
-			if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
-				if (isFullyReady) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
-				} else if (isFusionReady) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
-				} else if (isTriggerReady == 1) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
-				} else if (isTriggerReady == 0) {
-					entity.clearSlots();
-					worldIn.setBlockToAir(pos);
-					igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-				}
-			}
-		}
+		if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 
-	public boolean igniteTestBomb(World world, int x, int y, int z, int r) {
-		if(!world.isRemote) {
-			world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukeTsar bomb = (TileEntityNukeTsar) world.getTileEntity(pos);
+			boolean isFullyReady = bomb.isFullyReady();
+			boolean isFusionReady = bomb.isFusionReady();
+			byte isTriggerReady = bomb.isTriggerReady();
+			int radius = (int) (isFullyReady ? BombConfig.tsarRadius : isFusionReady ? BombConfig.tsarRadius / 2.0 : isTriggerReady == 1 ? BombConfig.manRadius * 1.25 : BombConfig.manRadius);
 
-			world.spawnEntity(EntityNukeExplosionMK5.statFac(world, r, x + 0.5, y + 0.5, z + 0.5));
-			if(BombConfig.enableNukeClouds) {
-				EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, r);
+			if (isFullyReady || isFusionReady || isTriggerReady != -1) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+				world.spawnEntity(EntityNukeExplosionMK5.statFac(world, radius, x + 0.5, y + 0.5, z + 0.5));
+				if(BombConfig.enableNukeClouds)
+					EntityNukeTorex.statFac(world, x + 0.5, y + 0.5, z + 0.5, radius);
 			}
 		}
-		return false;
 	}
 
 	@Override
 	public void explode(World worldIn, BlockPos pos) {
-		if (!worldIn.isRemote) {
-			TileEntityNukeTsar entity = (TileEntityNukeTsar) worldIn.getTileEntity(pos);
-			boolean isFullyReady = entity.isFullyReady();
-			boolean isFusionReady = entity.isFusionReady();
-			byte isTriggerReady = entity.isTriggerReady();
-
-			if (isFullyReady) {
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius);
-			} else if (isFusionReady) {
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.tsarRadius / 2);
-			} else if (isTriggerReady == 1) {
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), (int) (BombConfig.manRadius * 1.25));
-			} else if (isTriggerReady == 0) {
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.manRadius);
-			}
-		}
+		if (!worldIn.isRemote)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
 	@Override
@@ -221,11 +184,11 @@ public class NukeTsar extends BlockNukeBase {
 		TileEntityNukeTsar probe = new TileEntityNukeTsar();
 		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-		tooltip.add("§6["+ I18nUtil.resolveKey("trait.thermobomb")+"]"+"§r");
-		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.tsarRadius)+"§r");
+		tooltip.add("§6[" + I18nUtil.resolveKey("trait.thermobomb") + "]§r");
+		tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.tsarRadius) + "§r");
 		if (!BombConfig.disableNuclear) {
-			tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
-			tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.tsarRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
+			tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "]§r");
+			tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.tsarRadius * (1 + BombConfig.falloutRange / 100.0))) + "§r");
 		}
 		if(inventory != null){
 			if(probe.isFullyReady(inventory)){

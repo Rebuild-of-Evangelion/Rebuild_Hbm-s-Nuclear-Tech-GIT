@@ -28,14 +28,11 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.Mirror;
-import net.minecraft.util.Rotation;
+import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -94,16 +91,8 @@ public class NukeCustom extends BlockNukeBase {
 
 	@Override
 	public void neighborChanged(IBlockState state, World world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		if (!world.isRemote) {
-			TileEntityNukeCustom entity = (TileEntityNukeCustom) world.getTileEntity(pos);
-
-			if (world.getRedstonePowerFromNeighbors(pos) > 0) {
-				if (entity != null && (entity.tnt > 0 || entity.nuke > 0 || entity.hydro > 0 ||
-						entity.bale > 0 || entity.schrab > 0 || entity.sol > 0 || entity.euph > 0)) {
-					this.explode(world, pos);
-				}
-			}
-		}
+		if (!world.isRemote && world.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 	}
 
 	public static void explodeCustom(World world, double xCoord, double yCoord, double zCoord, float tnt, float nuke, float hydro, float bale, float dirty, float schrab, float sol, float euph) {
@@ -208,22 +197,27 @@ public class NukeCustom extends BlockNukeBase {
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		if (!world.isRemote) {
-			TileEntityNukeCustom entity = (TileEntityNukeCustom) world.getTileEntity(pos);
+		if (!world.isRemote)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
+	}
 
-			if (entity != null && (entity.tnt > 0 || entity.nuke > 0 || entity.hydro > 0 ||
-					entity.bale > 0 || entity.schrab > 0 || entity.sol > 0 || entity.euph > 0)) {
-				if (!entity.isFalling(entity.inventory)) {
-					entity.clearSlots();
-					world.setBlockToAir(pos);
-					NukeCustom.explodeCustom(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, entity.tnt, entity.nuke, entity.hydro, entity.bale, entity.dirty, entity.schrab, entity.sol, entity.euph);
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukeCustom bomb = (TileEntityNukeCustom) world.getTileEntity(pos);
+
+			if (bomb.tnt > 0 || bomb.nuke > 0 || bomb.hydro > 0 || bomb.bale > 0 || bomb.schrab > 0 || bomb.sol > 0 || bomb.euph > 0) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+				if (bomb.isFalling(bomb.inventory)) {
+					EntityFallingNuke entity = new EntityFallingNuke(world, bomb.tnt, bomb.nuke, bomb.hydro, bomb.bale, bomb.dirty, bomb.schrab, bomb.sol, bomb.euph);
+					entity.getDataManager().set(EntityFallingNuke.FACING, world.getBlockState(new BlockPos(x, y, z)).getValue(FACING));
+					entity.setPositionAndRotation(x + 0.5, y, z + 0.5, 0, 0);
+					world.spawnEntity(entity);
 				} else {
-					EntityFallingNuke bomb = new EntityFallingNuke(world, entity.tnt, entity.nuke, entity.hydro, entity.bale, entity.dirty, entity.schrab, entity.sol, entity.euph);
-					bomb.getDataManager().set(EntityFallingNuke.FACING, world.getBlockState(pos).getValue(FACING));
-					bomb.setPositionAndRotation(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
-					entity.clearSlots();
-					world.setBlockToAir(pos);
-					world.spawnEntity(bomb);
+					NukeCustom.explodeCustom(world, x + 0.5, y + 0.5, z + 0.5, bomb.tnt, bomb.nuke, bomb.hydro, bomb.bale, bomb.dirty, bomb.schrab, bomb.sol, bomb.euph);
 				}
 			}
 		}

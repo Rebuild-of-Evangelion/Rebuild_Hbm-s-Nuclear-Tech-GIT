@@ -84,45 +84,31 @@ public class NukeBoy extends BlockNukeBase {
 
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-        if (!worldIn.isRemote) {
-            TileEntityNukeBoy entity = (TileEntityNukeBoy) worldIn.getTileEntity(pos);
-
-            if (worldIn.getRedstonePowerFromNeighbors(pos) > 0) {
-                if (entity.isReady()) {
-                    entity.clearSlots();
-                    worldIn.setBlockToAir(pos);
-
-                    igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
-                }
-            }
-        }
+        if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+            igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public boolean igniteTestBomb(World world, int x, int y, int z) {
-        if(!world.isRemote) {
-            world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F); // x,y,z,sound,volume,pitch
+    public void igniteTestBomb(World world, int x, int y, int z) {
+        if (!world.isRemote) {
+            BlockPos pos = new BlockPos(x, y, z);
+            TileEntityNukeBoy bomb = (TileEntityNukeBoy) world.getTileEntity(pos);
 
-            world.spawnEntity(EntityNukeExplosionMK5.statFac(world, BombConfig.boyRadius, x + 0.5, y + 0.5, z + 0.5));
+            if (bomb.isReady()) {
+                bomb.clearSlots();
+                world.setBlockToAir(pos);
 
-            if(BombConfig.enableNukeClouds) {
-                EntityNukeTorex.statFac(world, x, y, z, BombConfig.boyRadius);
+                world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+                world.spawnEntity(EntityNukeExplosionMK5.statFac(world, BombConfig.boyRadius, x + 0.5, y + 0.5, z + 0.5));
+                if (BombConfig.enableNukeClouds)
+                    EntityNukeTorex.statFac(world, x, y, z, BombConfig.boyRadius);
             }
         }
-        return false;
     }
 
     @Override
     public void explode(World world, BlockPos pos) {
-        if (!world.isRemote) {
-            TileEntityNukeBoy entity = (TileEntityNukeBoy) world.getTileEntity(pos);
-
-            if (entity.isReady()) {
-                entity.clearSlots();
-                world.setBlockToAir(pos);
-
-                igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
-            }
-        }
+        if (!world.isRemote)
+            igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
@@ -193,11 +179,11 @@ public class NukeBoy extends BlockNukeBase {
         TileEntityNukeBoy probe = new TileEntityNukeBoy();
         ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-        tooltip.add("§2["+ I18nUtil.resolveKey("trait.nuclearbomb")+"]"+"§r");
-        tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.boyRadius)+"§r");
+        tooltip.add("§2[" + I18nUtil.resolveKey("trait.nuclearbomb") + "]§r");
+        tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.boyRadius) + "§r");
         if(!BombConfig.disableNuclear){
-            tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+"§r");
-            tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", (int)(BombConfig.boyRadius*(1+BombConfig.falloutRange/100.0)))+"§r");
+            tooltip.add("§2[" + I18nUtil.resolveKey("trait.fallout") + "]§r");
+            tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", (int) (BombConfig.boyRadius * (1 + BombConfig.falloutRange / 100.0))) + "§r");
         }
         if (inventory != null && probe.isReady(inventory))
             tooltip.add("§2[Is ready]§r");

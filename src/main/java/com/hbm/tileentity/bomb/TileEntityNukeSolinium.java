@@ -1,5 +1,6 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -14,10 +15,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukeSolinium extends TileEntity {
+public class TileEntityNukeSolinium extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory;
 	private String customName;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 	
 	public TileEntityNukeSolinium() {
 		inventory = new ItemStackHandler(9){
@@ -62,18 +65,45 @@ public class TileEntityNukeSolinium extends TileEntity {
 		compound.setTag("inventory", inventory.serializeNBT());
 		return super.writeToNBT(compound);
 	}
-	
-	public boolean isReady() {
 
-        return inventory.getStackInSlot(0).getItem() == ModItems.solinium_igniter &&
-                inventory.getStackInSlot(1).getItem() == ModItems.solinium_propellant &&
-                inventory.getStackInSlot(2).getItem() == ModItems.solinium_propellant &&
-                inventory.getStackInSlot(3).getItem() == ModItems.solinium_igniter &&
-                inventory.getStackInSlot(4).getItem() == ModItems.solinium_core &&
-                inventory.getStackInSlot(5).getItem() == ModItems.solinium_igniter &&
-                inventory.getStackInSlot(6).getItem() == ModItems.solinium_propellant &&
-                inventory.getStackInSlot(7).getItem() == ModItems.solinium_propellant &&
-                inventory.getStackInSlot(8).getItem() == ModItems.solinium_igniter;
+	public boolean isSOLPIFilled(int slot) {
+		return isSOLPIFilled(slot, this.inventory);
+	}
+
+	public boolean isSOLPIFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_igniter;
+	}
+
+	public boolean isSOLCCFilled(int slot) {
+		return isSOLCCFilled(slot, this.inventory);
+	}
+
+	public boolean isSOLCCFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_propellant;
+	}
+
+	public boolean isSSSOLCFilled(int slot) {
+		return isSSSOLCFilled(slot, this.inventory);
+	}
+
+	public boolean isSSSOLCFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_core;
+	}
+
+	public boolean isReady() {
+		return isReady(this.inventory);
+	}
+	
+	public boolean isReady(ItemStackHandler inventory) {
+		return isSOLPIFilled(0, inventory) &&
+				isSOLCCFilled(1, inventory) &&
+				isSOLCCFilled(2, inventory) &&
+				isSOLPIFilled(3, inventory) &&
+				isSSSOLCFilled(4, inventory) &&
+				isSOLPIFilled(5, inventory) &&
+				isSOLCCFilled(6, inventory) &&
+				isSOLCCFilled(7, inventory) &&
+				isSOLPIFilled(8, inventory);
     }
 	
 	public void clearSlots() {
@@ -81,6 +111,7 @@ public class TileEntityNukeSolinium extends TileEntity {
 		{
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 	
 	@Override
@@ -103,5 +134,29 @@ public class TileEntityNukeSolinium extends TileEntity {
 	@Override
 	public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
 		return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(inventory) : super.getCapability(capability, facing);
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

@@ -9,7 +9,6 @@ import com.hbm.entity.effect.EntityCloudFleija;
 import com.hbm.entity.logic.EntityNukeExplosionMK3;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.bomb.TileEntityNukeFleija;
-import com.hbm.items.ModItems;
 
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.block.Block;
@@ -23,8 +22,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
@@ -34,6 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukeFleija extends BlockNukeBase {
 
@@ -93,50 +91,40 @@ public class NukeFleija extends BlockNukeBase {
 	
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		
-		TileEntityNukeFleija entity = (TileEntityNukeFleija) worldIn.getTileEntity(pos);
-        if (worldIn.getRedstonePowerFromNeighbors(pos) > 0 && !worldIn.isRemote)
-        {
-        	if(entity.isReady())
-        	{
-				// ========== Modified: Set detonation flag, then clear the block ==========
-        		this.isExploding = true;
-        		entity.clearSlots();
-            	worldIn.setBlockToAir(pos);
-            	igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.fleijaRadius);
-            	this.isExploding = false;
-        	}
-        }
+        if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
-	public boolean igniteTestBomb(World world, int x, int y, int z, int r)
-	{
-		if (!world.isRemote)
-		{
-			//world.spawnParticle("hugeexplosion", x, y, z, 0, 0, 0);
-			world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0F, world.rand.nextFloat() * 0.1F + 0.9F);
-			
-			EntityNukeExplosionMK3 entity = new EntityNukeExplosionMK3(world);
-			entity.posX = x;
-			entity.posY = y;
-			entity.posZ = z;
-			if(!EntityNukeExplosionMK3.isJammed(world, entity)){
-	    		entity.destructionRange = r;
-	    		entity.speed = BombConfig.blastSpeed;
-	    		entity.coefficient = 1.0F;
-	    		entity.waste = false;
-	    	
-	    		world.spawnEntity(entity);
-	    		
-	    		EntityCloudFleija cloud = new EntityCloudFleija(world, r);
-	    		cloud.posX = x;
-	    		cloud.posY = y;
-	    		cloud.posZ = z;
-	    		world.spawnEntity(cloud);
-	    	}
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukeFleija bomb = (TileEntityNukeFleija) world.getTileEntity(pos);
+
+			if (bomb.isReady()) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0F, world.rand.nextFloat() * 0.1F + 0.9F);
+				EntityNukeExplosionMK3 explosion = new EntityNukeExplosionMK3(world);
+				explosion.posX = x;
+				explosion.posY = y;
+				explosion.posZ = z;
+				if(!EntityNukeExplosionMK3.isJammed(world, explosion)){
+					explosion.destructionRange = BombConfig.fleijaRadius;
+					explosion.speed = BombConfig.blastSpeed;
+					explosion.coefficient = 1.0F;
+					explosion.waste = false;
+
+					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.fleijaRadius);
+					cloud.posX = x;
+					cloud.posY = y;
+					cloud.posZ = z;
+
+					world.spawnEntity(explosion);
+					world.spawnEntity(cloud);
+				}
+			}
     	}
-    	
-		return false;
 	}
 	
 	@Override
@@ -171,19 +159,8 @@ public class NukeFleija extends BlockNukeBase {
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		TileEntityNukeFleija entity = (TileEntityNukeFleija) world.getTileEntity(pos);
-        //if (p_149695_1_.getStrongPower(x, y, z))
-        {
-        	if(entity.isReady())
-        	{
-				// ========== Modified: Set detonation flag, then clear the block ==========
-        		this.isExploding = true;
-        		entity.clearSlots();
-            	world.setBlockToAir(pos);
-            	igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), BombConfig.fleijaRadius);
-            	this.isExploding = false;
-        	}
-        }
+		if (!world.isRemote)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
 	@Override
@@ -205,80 +182,12 @@ public class NukeFleija extends BlockNukeBase {
 
 	@Override
 	public void addInformation(ItemStack stack, World world, List<String> tooltip, ITooltipFlag advanced) {
-		tooltip.add("§b["+ I18nUtil.resolveKey("trait.schrabbomb")+"]§r");
-		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.fleijaRadius)+"§r");
+		TileEntityNukeFleija probe = new TileEntityNukeFleija();
+		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-		// ========== Added: Check if the item's NBT data meets detonation conditions ==========
-		if (isItemReady(stack)) {
+		tooltip.add("§b[" + I18nUtil.resolveKey("trait.schrabbomb") + "]§r");
+		tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.fleijaRadius) + "§r");
+		if (inventory != null && probe.isReady(inventory))
 			tooltip.add("§2[Is ready]§r");
-		}
-	}
-
-	// ========== Added: Helper method based on TileEntityNukeFleija's isReady condition ==========
-	private boolean isItemReady(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Check if it contains the Items tag (the serialization format of ItemStackHandler)
-				if (inventoryTag.hasKey("Items")) {
-					NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-					// Check if all items required by TileEntityNukeFleija's isReady method are present
-					boolean hasIgniter1 = false;
-					boolean hasIgniter2 = false;
-					boolean hasPropellant1 = false;
-					boolean hasPropellant2 = false;
-					boolean hasPropellant3 = false;
-					boolean hasCore1 = false;
-					boolean hasCore2 = false;
-					boolean hasCore3 = false;
-					boolean hasCore4 = false;
-					boolean hasCore5 = false;
-					boolean hasCore6 = false;
-					
-					for (int i = 0; i < itemsList.tagCount(); i++) {
-						NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-						int slot = itemTag.getByte("Slot");
-
-						// Check item ID (using registry name instead of string ID)
-						String itemId = itemTag.getString("id");
-
-						// Check corresponding item based on slot (following TileEntityNukeFleija's isReady method)
-						if (slot == 0 && itemId.equals(ModItems.fleija_igniter.getRegistryName().toString())) {
-							hasIgniter1 = true;
-						} else if (slot == 1 && itemId.equals(ModItems.fleija_igniter.getRegistryName().toString())) {
-							hasIgniter2 = true;
-						} else if (slot == 2 && itemId.equals(ModItems.fleija_propellant.getRegistryName().toString())) {
-							hasPropellant1 = true;
-						} else if (slot == 3 && itemId.equals(ModItems.fleija_propellant.getRegistryName().toString())) {
-							hasPropellant2 = true;
-						} else if (slot == 4 && itemId.equals(ModItems.fleija_propellant.getRegistryName().toString())) {
-							hasPropellant3 = true;
-						} else if (slot == 5 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore1 = true;
-						} else if (slot == 6 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore2 = true;
-						} else if (slot == 7 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore3 = true;
-						} else if (slot == 8 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore4 = true;
-						} else if (slot == 9 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore5 = true;
-						} else if (slot == 10 && itemId.equals(ModItems.fleija_core.getRegistryName().toString())) {
-							hasCore6 = true;
-						}
-					}
-
-					// Return whether TileEntityNukeFleija's isReady condition is met
-					return hasIgniter1 && hasIgniter2 && hasPropellant1 && hasPropellant2 && hasPropellant3 && 
-						   hasCore1 && hasCore2 && hasCore3 && hasCore4 && hasCore5 && hasCore6;
-				}
-			}
-		}
-		
-		return false;
 	}
 }

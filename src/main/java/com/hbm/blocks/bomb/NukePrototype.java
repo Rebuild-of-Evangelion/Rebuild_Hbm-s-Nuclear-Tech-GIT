@@ -2,8 +2,6 @@ package com.hbm.blocks.bomb;
 
 import java.util.List;
 
-import com.hbm.forgefluid.ModForgeFluids;
-import com.hbm.items.special.ItemCell;
 import com.hbm.util.I18nUtil;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.BombConfig;
@@ -26,8 +24,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
@@ -38,6 +34,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class NukePrototype extends BlockNukeBase {
 
@@ -77,16 +74,7 @@ public class NukePrototype extends BlockNukeBase {
 		{
 			return true;
 		} else if(!player.isSneaking() && player.getHeldItem(hand).getItem() == ModItems.igniter) {
-			TileEntityNukePrototype entity = (TileEntityNukePrototype) world.getTileEntity(pos);
-			if(entity.isReady())
-			{
-				// ========== Modified: Set detonation flag, then clear the block ==========
-				this.isExploding = true;
-				entity.clearSlots();
-				world.setBlockToAir(pos);
-				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), BombConfig.prototypeRadius);
-				this.isExploding = false;
-			}
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 			return true;
 		} else if(!player.isSneaking())
 		{
@@ -103,67 +91,46 @@ public class NukePrototype extends BlockNukeBase {
 	
 	@Override
 	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-		TileEntityNukePrototype entity = (TileEntityNukePrototype) worldIn.getTileEntity(pos);
-        if (worldIn.getRedstonePowerFromNeighbors(pos) > 0 && !worldIn.isRemote)
-        {
-        	if(entity.isReady())
-        	{
-				// ========== Modified: Set detonation flag, then clear the block ==========
-				this.isExploding = true;
-				entity.clearSlots();
-				worldIn.setBlockToAir(pos);
-				igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ(), BombConfig.prototypeRadius);
-				this.isExploding = false;
-        	}
-        }
+        if (!worldIn.isRemote && worldIn.getRedstonePowerFromNeighbors(pos) > 0)
+			igniteTestBomb(worldIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
-	public boolean igniteTestBomb(World world, int x, int y, int z, int r)
-	{
-		if (!world.isRemote)
-		{
-			world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
-		
-			EntityNukeExplosionMK3 entity = new EntityNukeExplosionMK3(world);
-			entity.posX = x;
-    		entity.posY = y;
-    		entity.posZ = z;
-			if(!EntityNukeExplosionMK3.isJammed(world, entity)){
-	    		entity.destructionRange = r;
-	    		entity.speed = BombConfig.blastSpeed;
-	    		entity.coefficient = 1.0F;
-	    		entity.waste = false;
-	    	
-	    		world.spawnEntity(entity);
-	    		
-	    		EntityCloudFleija cloud = new EntityCloudFleija(world, r);
-	    		cloud.posX = x;
-	    		cloud.posY = y;
-	    		cloud.posZ = z;
-	    		world.spawnEntity(cloud);
-	    	}
+	public void igniteTestBomb(World world, int x, int y, int z) {
+		if (!world.isRemote) {
+			BlockPos pos = new BlockPos(x, y, z);
+			TileEntityNukePrototype bomb = (TileEntityNukePrototype) world.getTileEntity(pos);
+
+			if (bomb.isReady()) {
+				bomb.clearSlots();
+				world.setBlockToAir(pos);
+
+				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+				EntityNukeExplosionMK3 entity = new EntityNukeExplosionMK3(world);
+				entity.posX = x;
+				entity.posY = y;
+				entity.posZ = z;
+				if(!EntityNukeExplosionMK3.isJammed(world, entity)){
+					entity.destructionRange = BombConfig.prototypeRadius;
+					entity.speed = BombConfig.blastSpeed;
+					entity.coefficient = 1.0F;
+					entity.waste = false;
+
+					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.prototypeRadius);
+					cloud.posX = x;
+					cloud.posY = y;
+					cloud.posZ = z;
+
+					world.spawnEntity(entity);
+					world.spawnEntity(cloud);
+				}
+			}
     	}
-    	
-		return false;
 	}
 
 	@Override
 	public void explode(World world, BlockPos pos) {
-		if(!(world.getTileEntity(pos) instanceof TileEntityNukePrototype))
-			return;
-		TileEntityNukePrototype entity = (TileEntityNukePrototype) world.getTileEntity(pos);
-        //if (world.getStrongPower(x, y, z))
-        {
-        	if(entity.isReady())
-        	{
-				// ========== Modified: Set detonation flag, then clear the block ==========
-				this.isExploding = true;
-				entity.clearSlots();
-				world.setBlockToAir(pos);
-				igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ(), BombConfig.prototypeRadius);
-				this.isExploding = false;
-        	}
-        }
+		if (!world.isRemote)
+			igniteTestBomb(world, pos.getX(), pos.getY(), pos.getZ());
 	}
 	
 	@Override
@@ -233,75 +200,12 @@ public class NukePrototype extends BlockNukeBase {
 
 	@Override
 	public void addInformation(ItemStack stack, World player, List<String> tooltip, ITooltipFlag advanced) {
-		tooltip.add("§b["+ I18nUtil.resolveKey("trait.schrabbomb")+"]§r");
-		tooltip.add(" §e"+I18nUtil.resolveKey("desc.radius", BombConfig.prototypeRadius)+"§r");
+		TileEntityNukePrototype probe = new TileEntityNukePrototype();
+		ItemStackHandler inventory = readInventoryFromItem(stack, probe.inventory.getSlots());
 
-		// ========== Modified: Check if the item's NBT data meets detonation conditions ==========
-		if (isItemReady(stack)) {
+		tooltip.add("§b[" + I18nUtil.resolveKey("trait.schrabbomb") + "]§r");
+		tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.prototypeRadius) + "§r");
+		if (inventory != null && probe.isReady(inventory))
 			tooltip.add("§2[Is ready]§r");
-		}
-	}
-
-	// ========== Modified: Use specific condition checks matching entity.isReady ==========
-	private boolean isItemReady(ItemStack stack) {
-		if (stack.hasTagCompound() && stack.getTagCompound().hasKey("BlockEntityTag")) {
-			NBTTagCompound blockEntityTag = stack.getTagCompound().getCompoundTag("BlockEntityTag");
-			
-			if (blockEntityTag.hasKey("inventory")) {
-				NBTTagCompound inventoryTag = blockEntityTag.getCompoundTag("inventory");
-
-				// Check if NBT data contains the Items tag
-				if (inventoryTag.hasKey("Items")) {
-					NBTTagList itemsList = inventoryTag.getTagList("Items", 10);
-
-					// Create item slot mapping
-					ItemStack[] slots = new ItemStack[14];
-					for (int i = 0; i < itemsList.tagCount(); i++) {
-						NBTTagCompound itemTag = itemsList.getCompoundTagAt(i);
-						int slot = itemTag.getByte("Slot") & 255;
-						if (slot >= 0 && slot < 14) {
-							slots[slot] = new ItemStack(itemTag);
-						}
-					}
-
-					//========== Specific condition checks from entity.isReady ==========
-					// Slots 0 and 1: SAS3 full cells
-					boolean slot0Ready = slots[0] != null && ItemCell.isFullCell(slots[0], ModForgeFluids.SAS3);
-					boolean slot1Ready = slots[1] != null && ItemCell.isFullCell(slots[1], ModForgeFluids.SAS3);
-
-					// Slots 2 and 3: Quad uranium rods
-					boolean slot2Ready = slots[2] != null && slots[2].getItem() == ModItems.rod_quad_uranium;
-					boolean slot3Ready = slots[3] != null && slots[3].getItem() == ModItems.rod_quad_uranium;
-
-					// Slots 4 and 5: Quad lead rods
-					boolean slot4Ready = slots[4] != null && slots[4].getItem() == ModItems.rod_quad_lead;
-					boolean slot5Ready = slots[5] != null && slots[5].getItem() == ModItems.rod_quad_lead;
-
-					// Slots 6 and 7: Quad neptunium rods
-					boolean slot6Ready = slots[6] != null && slots[6].getItem() == ModItems.rod_quad_neptunium;
-					boolean slot7Ready = slots[7] != null && slots[7].getItem() == ModItems.rod_quad_neptunium;
-
-					// Slots 8 and 9: Quad lead rods
-					boolean slot8Ready = slots[8] != null && slots[8].getItem() == ModItems.rod_quad_lead;
-					boolean slot9Ready = slots[9] != null && slots[9].getItem() == ModItems.rod_quad_lead;
-
-					// Slots 10 and 11: Quad uranium rods
-					boolean slot10Ready = slots[10] != null && slots[10].getItem() == ModItems.rod_quad_uranium;
-					boolean slot11Ready = slots[11] != null && slots[11].getItem() == ModItems.rod_quad_uranium;
-
-					// Slots 12 and 13: SAS3 full cells
-					boolean slot12Ready = slots[12] != null && ItemCell.isFullCell(slots[12], ModForgeFluids.SAS3);
-					boolean slot13Ready = slots[13] != null && ItemCell.isFullCell(slots[13], ModForgeFluids.SAS3);
-
-					// Return whether all conditions are met
-					return slot0Ready && slot1Ready && slot2Ready && slot3Ready && 
-						   slot4Ready && slot5Ready && slot6Ready && slot7Ready && 
-						   slot8Ready && slot9Ready && slot10Ready && slot11Ready && 
-						   slot12Ready && slot13Ready;
-				}
-			}
-		}
-		
-		return false;
 	}
 }

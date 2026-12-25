@@ -2,6 +2,7 @@ package com.hbm.entity.effect;
 
 import java.util.ArrayList;
 
+import com.hbm.config.BombConfig;
 import com.hbm.explosion.ExplosionLarge;
 import com.hbm.interfaces.IConstantRenderer;
 import com.hbm.lib.HBMSoundHandler;
@@ -738,6 +739,7 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     }
 
     public static void statFac(World world, double x, double y, double z, float scale) {
+        if (!BombConfig.enableNukeClouds) return;
         if (scale < 25) {
             ExplosionLarge.explode(world, x, y, z, scale, true, true, true, false);
         } else {
@@ -748,6 +750,7 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     }
 
     public static void statFacBale(World world, double x, double y, double z, float scale) {
+        if (!BombConfig.enableNukeClouds) return;
         y = world.getHeight((int) x, (int) z);
         if (scale < 25) {
             ExplosionLarge.explode(world, x, y, z, scale, true, true, true, false);

@@ -154,19 +154,18 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
         if(!world.isRemote) {
             Item toolItem = player.getHeldItem(hand).getItem();
             int detChance = chanceDefuseDesh;
-            if(toolItem.getMaxDamage(player.getHeldItem(hand)) > 0) {
+            if(toolItem.getMaxDamage(player.getHeldItem(hand)) > 0)
                 detChance = chanceDefuse;
-            }
             BlockPos pos = new BlockPos(x, y, z);
+            int type = getMetaFromState(world.getBlockState(pos));
             if(world.rand.nextInt(detChance) == 0 && !EnchantmentUtil.hasEnchantment(player.getHeldItem(hand), Enchantments.SILK_TOUCH)) {
                 explode(world, pos);
                 return true;
             }
 
-            int type = getMetaFromState(world.getBlockState(pos));
-            world.destroyBlock(pos, false);
+            if(!player.isSneaking()) {
+                world.destroyBlock(pos, false);
 
-            if(!EnchantmentUtil.hasEnchantment(player.getHeldItem(hand), Enchantments.SILK_TOUCH) || !player.isSneaking()) {
                 if(type == 0) {
                     world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.egg_balefire_shard)));
                     world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.plate_steel, 10 + world.rand.nextInt(15))));
@@ -181,7 +180,9 @@ public class BlockCrashedBomb extends BlockContainer implements IBomb, IToolable
                     world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.billet_plutonium, 2)));
                     world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModItems.ingot_cobalt, 12)));
                 }
-            } else {
+            } else if(EnchantmentUtil.hasEnchantment(player.getHeldItem(hand), Enchantments.SILK_TOUCH)) {
+                world.destroyBlock(pos, false);
+
                 world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ModBlocks.crashed_bomb, 1, type)));
             }
             return true;

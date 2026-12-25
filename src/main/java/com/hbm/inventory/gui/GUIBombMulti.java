@@ -46,24 +46,25 @@ public class GUIBombMulti extends GuiContainer {
 		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
-		if(testNuke.return2type() == testNuke.return5type())
-		switch(testNuke.return2type())
+		if (testNuke.getEffectType(4) == testNuke.getEffectType(5))
 		{
-		case 1:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 0 * 18, 18, 18); break;
-		case 2:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 1 * 18, 18, 18); break;
-		case 3:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 2 * 18, 18, 18); break;
-		case 4:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 3 * 18, 18, 18); break;
-		case 5:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 4 * 18, 18, 18); break;
-		case 6:
-			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 5 * 18, 18, 18); break;
+			switch(testNuke.getEffectType(4))
+			{
+				case 0:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 0, 18, 18); break;
+				case 1:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 18, 18, 18); break;
+				case 2:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 2 * 18, 18, 18); break;
+				case 3:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 3 * 18, 18, 18); break;
+				case 4:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 4 * 18, 18, 18); break;
+				case 5:
+					drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 5 * 18, 18, 18); break;
+			}
 		}
-		
-		if(testNuke.return2type() != testNuke.return5type())
+		else
 		{
 			drawTexturedModalRect(guiLeft + 124, guiTop + 34, 176, 7 * 18, 18, 18);
 		}

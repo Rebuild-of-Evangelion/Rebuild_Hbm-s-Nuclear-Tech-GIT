@@ -66,27 +66,27 @@ public class TileEntityNukeSolinium extends TileEntity implements INBTSavingDrop
 		return super.writeToNBT(compound);
 	}
 
-	public boolean isSOLPIFilled(int slot) {
-		return isSOLPIFilled(slot, this.inventory);
+	public boolean isPIFilled(int slot) {
+		return isPIFilled(slot, this.inventory);
 	}
 
-	public boolean isSOLPIFilled(int slot, ItemStackHandler inventory) {
+	public boolean isPIFilled(int slot, ItemStackHandler inventory) {
 		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_igniter;
 	}
 
-	public boolean isSOLCCFilled(int slot) {
-		return isSOLCCFilled(slot, this.inventory);
+	public boolean isPROPFilled(int slot) {
+		return isPROPFilled(slot, this.inventory);
 	}
 
-	public boolean isSOLCCFilled(int slot, ItemStackHandler inventory) {
+	public boolean isPROPFilled(int slot, ItemStackHandler inventory) {
 		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_propellant;
 	}
 
-	public boolean isSSSOLCFilled(int slot) {
-		return isSSSOLCFilled(slot, this.inventory);
+	public boolean isCoreFilled(int slot) {
+		return isCoreFilled(slot, this.inventory);
 	}
 
-	public boolean isSSSOLCFilled(int slot, ItemStackHandler inventory) {
+	public boolean isCoreFilled(int slot, ItemStackHandler inventory) {
 		return inventory.getStackInSlot(slot).getItem() == ModItems.solinium_core;
 	}
 
@@ -95,15 +95,15 @@ public class TileEntityNukeSolinium extends TileEntity implements INBTSavingDrop
 	}
 	
 	public boolean isReady(ItemStackHandler inventory) {
-		return isSOLPIFilled(0, inventory) &&
-				isSOLCCFilled(1, inventory) &&
-				isSOLCCFilled(2, inventory) &&
-				isSOLPIFilled(3, inventory) &&
-				isSSSOLCFilled(4, inventory) &&
-				isSOLPIFilled(5, inventory) &&
-				isSOLCCFilled(6, inventory) &&
-				isSOLCCFilled(7, inventory) &&
-				isSOLPIFilled(8, inventory);
+		return isPIFilled(0, inventory) &&
+				isPROPFilled(1, inventory) &&
+				isPROPFilled(2, inventory) &&
+				isPIFilled(3, inventory) &&
+				isCoreFilled(4, inventory) &&
+				isPIFilled(5, inventory) &&
+				isPROPFilled(6, inventory) &&
+				isPROPFilled(7, inventory) &&
+				isPIFilled(8, inventory);
     }
 	
 	public void clearSlots() {

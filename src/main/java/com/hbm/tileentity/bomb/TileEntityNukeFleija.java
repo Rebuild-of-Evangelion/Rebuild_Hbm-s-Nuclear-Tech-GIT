@@ -1,5 +1,6 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -12,7 +13,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukeFleija extends TileEntity {
+public class TileEntityNukeFleija extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory = new ItemStackHandler(11){
 		protected void onContentsChanged(int slot) {
@@ -21,6 +22,8 @@ public class TileEntityNukeFleija extends TileEntity {
 		}
     };
 	private String customName;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 
 	public boolean isUseableByPlayer(EntityPlayer player) {
 		if (world.getTileEntity(pos) != this) {
@@ -73,21 +76,49 @@ public class TileEntityNukeFleija extends TileEntity {
 		return INFINITE_EXTENT_AABB;
 	}
 
-	public boolean isReady() {
+	public boolean isPIFilled(int slot) {
+		return isPIFilled(slot, this.inventory);
+	}
 
-        return inventory.getStackInSlot(0).getItem() == ModItems.fleija_igniter
-                && inventory.getStackInSlot(1).getItem() == ModItems.fleija_igniter
-                && inventory.getStackInSlot(2).getItem() == ModItems.fleija_propellant && inventory.getStackInSlot(3).getItem() == ModItems.fleija_propellant
-                && inventory.getStackInSlot(4).getItem() == ModItems.fleija_propellant && inventory.getStackInSlot(5).getItem() == ModItems.fleija_core
-                && inventory.getStackInSlot(6).getItem() == ModItems.fleija_core && inventory.getStackInSlot(7).getItem() == ModItems.fleija_core
-                && inventory.getStackInSlot(8).getItem() == ModItems.fleija_core && inventory.getStackInSlot(9).getItem() == ModItems.fleija_core
-                && inventory.getStackInSlot(10).getItem() == ModItems.fleija_core;
+	public boolean isPIFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.fleija_igniter;
+	}
+
+	public boolean isPROPFilled(int slot) {
+		return isPROPFilled(slot, this.inventory);
+	}
+
+	public boolean isPROPFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.fleija_propellant;
+	}
+
+	public boolean isU2CFilled(int slot) {
+		return isU2CFilled(slot, this.inventory);
+	}
+
+	public boolean isU2CFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.fleija_core;
+	}
+
+	public boolean isReady() {
+		return isReady(this.inventory);
+	}
+
+	public boolean isReady(ItemStackHandler inventory) {
+        return isPIFilled(0, inventory)
+                && isPROPFilled(1, inventory)
+                && isPROPFilled(2, inventory) && isPROPFilled(3, inventory)
+                && isU2CFilled(4, inventory) && isU2CFilled(5, inventory)
+                && isU2CFilled(6, inventory) && isU2CFilled(7, inventory)
+                && isU2CFilled(8, inventory) && isU2CFilled(9, inventory)
+                && isPIFilled(10, inventory);
     }
 
 	public void clearSlots() {
 		for (int i = 0; i < inventory.getSlots(); i++) {
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 
 	@Override
@@ -95,4 +126,27 @@ public class TileEntityNukeFleija extends TileEntity {
 		return 65536.0D;
 	}
 
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
+	}
 }

@@ -1,6 +1,7 @@
 package com.hbm.tileentity.bomb;
 
 import com.hbm.forgefluid.ModForgeFluids;
+import com.hbm.interfaces.INBTSavingDropState;
 import com.hbm.items.ModItems;
 import com.hbm.items.special.ItemCell;
 
@@ -16,10 +17,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
-public class TileEntityNukePrototype extends TileEntity {
+public class TileEntityNukePrototype extends TileEntity implements INBTSavingDropState {
 
 	public ItemStackHandler inventory;
 	private String customName;
+	private boolean destroyedByCreativePlayer;
+	private boolean hasBeenCleared;
 	
 	public TileEntityNukePrototype() {
 		inventory = new ItemStackHandler(14){
@@ -64,30 +67,43 @@ public class TileEntityNukePrototype extends TileEntity {
 		compound.setTag("inventory", inventory.serializeNBT());
 		return super.writeToNBT(compound);
 	}
+
+	public boolean isSTCFilled(int slot, ItemStackHandler inventory) {
+		return ItemCell.isFullCell(inventory.getStackInSlot(slot), ModForgeFluids.SAS3);
+	}
+
+	public boolean isUQRFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.rod_quad_uranium;
+	}
+
+	public boolean isLQRFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.rod_quad_lead;
+	}
+
+	public boolean isN237QRFilled(int slot, ItemStackHandler inventory) {
+		return inventory.getStackInSlot(slot).getItem() == ModItems.rod_quad_neptunium;
+	}
 	
 	public boolean isReady() {
-
-        return ItemCell.isFullCell(inventory.getStackInSlot(0), ModForgeFluids.SAS3) &&
-                ItemCell.isFullCell(inventory.getStackInSlot(1), ModForgeFluids.SAS3) &&
-                inventory.getStackInSlot(2).getItem() == ModItems.rod_quad_uranium &&
-                inventory.getStackInSlot(3).getItem() == ModItems.rod_quad_uranium &&
-                inventory.getStackInSlot(4).getItem() == ModItems.rod_quad_lead &&
-                inventory.getStackInSlot(5).getItem() == ModItems.rod_quad_lead &&
-                inventory.getStackInSlot(6).getItem() == ModItems.rod_quad_neptunium &&
-                inventory.getStackInSlot(7).getItem() == ModItems.rod_quad_neptunium &&
-                inventory.getStackInSlot(8).getItem() == ModItems.rod_quad_lead &&
-                inventory.getStackInSlot(9).getItem() == ModItems.rod_quad_lead &&
-                inventory.getStackInSlot(10).getItem() == ModItems.rod_quad_uranium &&
-                inventory.getStackInSlot(11).getItem() == ModItems.rod_quad_uranium &&
-                ItemCell.isFullCell(inventory.getStackInSlot(12), ModForgeFluids.SAS3) &&
-                ItemCell.isFullCell(inventory.getStackInSlot(13), ModForgeFluids.SAS3);
+        return isReady(this.inventory);
     }
+
+	public boolean isReady(ItemStackHandler inventory) {
+		return isSTCFilled(0, inventory) && isSTCFilled(1, inventory) &&
+				isUQRFilled(2, inventory) && isUQRFilled(3, inventory) &&
+				isLQRFilled(4, inventory) && isLQRFilled(5, inventory) &&
+				isN237QRFilled(6, inventory) && isN237QRFilled(7, inventory) &&
+				isLQRFilled(8, inventory) && isLQRFilled(9, inventory) &&
+				isUQRFilled(10, inventory) && isUQRFilled(11, inventory) &&
+				isSTCFilled(12, inventory) && isSTCFilled(13, inventory);
+	}
 	
 	public void clearSlots() {
 		for(int i = 0; i < inventory.getSlots(); i++)
 		{
 			inventory.setStackInSlot(i, ItemStack.EMPTY);
 		}
+		this.hasBeenCleared = true;
 	}
 	
 	@Override
@@ -110,5 +126,29 @@ public class TileEntityNukePrototype extends TileEntity {
 	@Override
 	public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
 		return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(inventory) :super.getCapability(capability, facing);
+	}
+
+	@Override
+	public void setDestroyedByCreativePlayer(boolean value) {
+		this.destroyedByCreativePlayer = value;
+	}
+
+	@Override
+	public boolean isDestroyedByCreativePlayer() {
+		return this.destroyedByCreativePlayer;
+	}
+
+	@Override
+	public boolean isCleared() {
+		return this.hasBeenCleared;
+	}
+
+	@Override
+	public boolean shouldDrop() {
+		if (!this.destroyedByCreativePlayer) return true;
+		for (int i = 0; i < this.inventory.getSlots(); i++) {
+			if (!this.inventory.getStackInSlot(i).isEmpty()) return true;
+		}
+		return false;
 	}
 }

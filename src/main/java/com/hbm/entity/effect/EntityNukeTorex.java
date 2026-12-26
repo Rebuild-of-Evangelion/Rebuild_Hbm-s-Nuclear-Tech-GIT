@@ -33,7 +33,6 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     public static final DataParameter<Byte> TYPE = EntityDataManager.createKey(EntityNukeTorex.class, DataSerializers.BYTE);
     public static final DataParameter<Integer> MAX_AGE = EntityDataManager.createKey(EntityNukeTorex.class, DataSerializers.VARINT);
     public static final DataParameter<Integer> TICKS_EXISTED = EntityDataManager.createKey(EntityNukeTorex.class, DataSerializers.VARINT);
-    public static final DataParameter<Boolean> IS_RELOADED = EntityDataManager.createKey(EntityNukeTorex.class, DataSerializers.BOOLEAN);
     public static final DataParameter<Boolean> IS_INITIALIZED = EntityDataManager.createKey(EntityNukeTorex.class, DataSerializers.BOOLEAN);
 
     public static final double CLOUD_SCALE = 2.45D;
@@ -70,6 +69,7 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
         return flashW;
     }
 
+    public float condMult = 1.0F;
     public double coreHeight = 3 * CLOUD_SCALE;
     public double convectionHeight = 3 * CLOUD_SCALE;
     public double torusWidth = 3 * CLOUD_SCALE;
@@ -82,11 +82,9 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     public boolean didPlaySound = false;
     public boolean didShake = false;
     public int lastSyncedTick = 0;
-    public boolean isDataReady = false;
     public boolean isReloaded = false;
     public boolean isScaled = false;
     public boolean isInitialized = false;
-    public float condMult = 1.0F;
 
     public EntityNukeTorex(World p_i1582_1_) {
         super(p_i1582_1_);
@@ -101,24 +99,18 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
         this.dataManager.register(TYPE, (byte) 0);
         this.dataManager.register(MAX_AGE, 1000);
         this.dataManager.register(TICKS_EXISTED, 0);
-        this.dataManager.register(IS_RELOADED, false);
         this.dataManager.register(IS_INITIALIZED, false);
     }
 
     @Override
     public void notifyDataManagerChange(DataParameter<?> key) {
         super.notifyDataManagerChange(key);
-        // When the client receives the DataParameter data synchronization, it updates the instance variables.
         if (key == TICKS_EXISTED && this.world.isRemote) {
-            // Some client instance variables can only be updated once after the entity is initialized.
-            if (!this.isDataReady && !this.dataManager.get(IS_INITIALIZED)) this.isDataReady = true;
-            if (!this.isDataReady) {
+            if (!this.dataManager.get(IS_INITIALIZED) || (!this.isReloaded && !this.isInitialized)) {
                 this.scale = this.dataManager.get(SCALE);
                 this.maxAge = this.dataManager.get(MAX_AGE);
                 this.ticksExisted = this.dataManager.get(TICKS_EXISTED);
-                this.isReloaded = this.dataManager.get(IS_RELOADED);
-                this.isInitialized = this.dataManager.get(IS_INITIALIZED);
-                this.isDataReady = true;
+                this.isInitialized = !this.dataManager.get(IS_INITIALIZED) || this.dataManager.get(IS_INITIALIZED);
             }
             if (this.isReloaded) {
                 if (this.ticksExisted < this.dataManager.get(TICKS_EXISTED)) {
@@ -131,25 +123,19 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     @Override
     protected void readEntityFromNBT(NBTTagCompound nbt) {
         if(nbt.hasKey("scale")){
-            float scaleTemp = nbt.getFloat("scale");
-            this.scale = scaleTemp;
-            this.dataManager.set(SCALE, scaleTemp);
+            this.scale = nbt.getFloat("scale");
+            this.dataManager.set(SCALE, this.scale);
         }
         if(nbt.hasKey("type"))
             this.dataManager.set(TYPE, nbt.getByte("type"));
         if(nbt.hasKey("maxAge")){
-            int maxAgeTemp = nbt.getInteger("maxAge");
-            this.maxAge = maxAgeTemp;
-            this.dataManager.set(MAX_AGE, maxAgeTemp);
+            this.maxAge = nbt.getInteger("maxAge");
+            this.dataManager.set(MAX_AGE, this.maxAge);
         }
         if(nbt.hasKey("ticksExisted")){
-            int ticksExistedTemp = nbt.getInteger("ticksExisted");
-            this.ticksExisted = ticksExistedTemp;
-            this.dataManager.set(TICKS_EXISTED, ticksExistedTemp);
+            this.ticksExisted = nbt.getInteger("ticksExisted");
+            this.dataManager.set(TICKS_EXISTED, this.ticksExisted);
         }
-        this.isReloaded = true;
-        this.dataManager.set(IS_RELOADED, true);
-        this.isInitialized = true;
         this.dataManager.set(IS_INITIALIZED, true);
     }
 
@@ -201,11 +187,11 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
                 this.convectionHeight = this.convectionHeight * this.scale;
                 this.torusWidth = this.torusWidth * this.scale;
                 this.rollerSize = this.rollerSize * this.scale;
-                this.isReloaded = true;
                 if (MainRegistry.proxy.me() != null && MainRegistry.proxy.me().getDistance(this) < Math.min(15 * explosionRadius, this.ticksExisted * shockSpeed + shockSpeed)) {
                     this.didPlaySound = true;
                     this.didShake = true;
                 }
+                this.isReloaded = true;
             }
 
             int historyTick = 0;

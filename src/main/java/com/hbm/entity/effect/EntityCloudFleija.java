@@ -3,41 +3,65 @@ package com.hbm.entity.effect;
 import com.hbm.config.CompatibilityConfig;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.effect.EntityLightningBolt;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 
 public class EntityCloudFleija extends Entity {
 
-	public static final DataParameter<Integer> MAXAGE = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.VARINT);
-	
-	public int maxAge = 100;
+	public static final DataParameter<Integer> AGE = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.VARINT);
+	public static final DataParameter<Integer> MAX_AGE = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.VARINT);
+	public static final DataParameter<Integer> SCALE = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.VARINT);
+	public static final DataParameter<Integer> SPEED = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.VARINT);
+	public static final DataParameter<Boolean> IS_INITIALIZED = EntityDataManager.createKey(EntityCloudFleija.class, DataSerializers.BOOLEAN);
+
 	public int age;
-    public float scale = 0;
-	
+	public int maxAge;
+	public int scale;
+	public int speed;
+	public boolean isReloaded = false;
+	public boolean isInitialized = false;
+
 	public EntityCloudFleija(World worldIn) {
 		super(worldIn);
 		this.setSize(1, 4);
 		this.ignoreFrustumCheck = true;
 		this.isImmuneToFire = true;
-		this.age = 0;
-    	scale = 0;
 	}
 	
-	public EntityCloudFleija(World p_i1582_1_, int maxAge) {
+	public EntityCloudFleija(World p_i1582_1_, int scale, int speed) {
 		super(p_i1582_1_);
 		this.setSize(20, 40);
 		this.isImmuneToFire = true;
-		this.setMaxAge(maxAge);
+		this.setScale(scale, speed);
 	}
 
 	@Override
 	protected void entityInit() {
-		this.dataManager.register(MAXAGE, 0);
-		
+		this.dataManager.register(AGE, 0);
+		this.dataManager.register(MAX_AGE, 0);
+		this.dataManager.register(SCALE, 0);
+		this.dataManager.register(SPEED, 0);
+		this.dataManager.register(IS_INITIALIZED, false);
+	}
+
+	@Override
+	public void notifyDataManagerChange(DataParameter<?> key) {
+		super.notifyDataManagerChange(key);
+		if (key == AGE && this.world.isRemote) {
+			if (!this.dataManager.get(IS_INITIALIZED) || (!this.isReloaded && !this.isInitialized)) {
+				this.age = this.dataManager.get(AGE);
+				this.maxAge = this.dataManager.get(MAX_AGE);
+				this.scale = this.dataManager.get(SCALE);
+				this.speed = this.dataManager.get(SPEED);
+				this.isInitialized = !this.dataManager.get(IS_INITIALIZED) || this.dataManager.get(IS_INITIALIZED);
+				this.isReloaded = !this.isReloaded && !this.isInitialized;
+			}
+		}
 	}
 	
 	@Override
@@ -55,42 +79,69 @@ public class EntityCloudFleija extends Entity {
 			this.setDead();
 			return;
 		}
-		this.age++;
-        this.world.spawnEntity(new EntityLightningBolt(this.world, this.posX, this.posY + 200, this.posZ, true));
-        
-        if(this.age >= this.getMaxAge())
-        {
-    		this.age = 0;
-        	this.setDead();
-        }
-        
-        this.scale++;
+		this.age ++;
+		this.dataManager.set(AGE, age);
+
+        this.world.setLastLightningBolt(2);
+		this.world.playSound(null, this.posX, this.posY, this.posZ, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.AMBIENT, 10000.0F, 0.8F + this.rand.nextFloat() * 0.2F);
+
+		if(this.age == 1){
+			this.isInitialized = true;
+			this.dataManager.set(IS_INITIALIZED, true);
+		} else if(this.age >= this.dataManager.get(MAX_AGE)){
+			this.setDead();
+		}
 	}
 
 	@Override
 	protected void readEntityFromNBT(NBTTagCompound compound) {
-		this.age = compound.getShort("age");
-		this.scale = compound.getShort("scale");
-		
+		if (compound.hasKey("age")) {
+			this.age = compound.getInteger("age");
+			this.dataManager.set(AGE, this.age);
+		}
+		if (compound.hasKey("maxAge")) {
+			this.maxAge = compound.getInteger("maxAge");
+			this.dataManager.set(MAX_AGE, this.maxAge);
+		}
+		if (compound.hasKey("scale")) {
+			this.scale = compound.getInteger("scale");
+			this.dataManager.set(SCALE, this.scale);
+		}
+		if (compound.hasKey("speed")) {
+			this.speed = compound.getInteger("speed");
+			this.dataManager.set(SPEED, this.speed);
+		}
+		this.dataManager.set(IS_INITIALIZED, true);
 	}
 
 	@Override
 	protected void writeEntityToNBT(NBTTagCompound compound) {
-		compound.setShort("age", (short) age);
-		compound.setShort("scale", (short) scale);
+		compound.setInteger("age", this.dataManager.get(AGE));
+		compound.setInteger("maxAge", this.dataManager.get(MAX_AGE));
+		compound.setInteger("scale", this.dataManager.get(SCALE));
+		compound.setInteger("speed", this.dataManager.get(SPEED));
 	}
 	
-	public void setMaxAge(int maxAge) {
-		this.dataManager.set(MAXAGE, maxAge);
+	public void setScale(int scale, int speed) {
+		double s = 2.0D * speed - 1.0D;
+		this.maxAge = (int) Math.ceil((-(2.0D * speed + 1.0D) + Math.sqrt(s * s + 32.0D * scale * scale)) / 2.0D);
+		this.dataManager.set(MAX_AGE, this.maxAge);
+		this.scale = scale;
+		this.dataManager.set(SCALE, this.scale);
+		this.speed = speed;
+		this.dataManager.set(SPEED, this.speed);
 	}
-	
-	public int getMaxAge() {
-		return this.dataManager.get(MAXAGE);
+
+	public int getScale() {
+		return this.dataManager.get(SCALE);
+	}
+
+	public int getSpeed() {
+		return this.dataManager.get(SPEED);
 	}
 	
 	@Override
 	public boolean isInRangeToRenderDist(double distance) {
-		return distance < 25000;
+		return true;
 	}
-
 }

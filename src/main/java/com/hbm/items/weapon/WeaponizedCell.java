@@ -45,13 +45,13 @@ public class WeaponizedCell extends Item {
 					exp.speed = 25;
 					exp.coefficient = 1.0F;
 					exp.waste = false;
-
-					world.spawnEntity(exp);
 		    		
-		    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, BombConfig.riggedStarRange);
+		    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, BombConfig.riggedStarRange, 25);
 		    		cloud.posX = item.posX;
 		    		cloud.posY = item.posY;
 		    		cloud.posZ = item.posZ;
+
+					world.spawnEntity(exp);
 		    		world.spawnEntity(cloud);
 		    	}
 	    	}

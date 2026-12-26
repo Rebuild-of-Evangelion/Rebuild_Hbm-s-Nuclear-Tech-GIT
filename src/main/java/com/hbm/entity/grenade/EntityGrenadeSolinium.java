@@ -46,18 +46,18 @@ public class EntityGrenadeSolinium extends EntityGrenadeBouncyBase {
             entity.posX = posX;
             entity.posY = posY;
             entity.posZ = posZ;
-            entity.destructionRange = (int)BombConfig.soliniumRadius/10;
+            entity.destructionRange = (int) (BombConfig.soliniumRadius / 10.0);
             entity.speed = BombConfig.blastSpeed;
             entity.coefficient = 1.0F;
             entity.waste = false;
             entity.extType = 1;
 
-            world.spawnEntity(entity);
-
-            EntityCloudSolinium cloud = new EntityCloudSolinium(world, (int)BombConfig.soliniumRadius/10);
+            EntityCloudSolinium cloud = new EntityCloudSolinium(world, (int) (BombConfig.soliniumRadius / 10.0), BombConfig.blastSpeed);
             cloud.posX = posX;
             cloud.posY = posY;
             cloud.posZ = posZ;
+
+            world.spawnEntity(entity);
             world.spawnEntity(cloud);
         }
     }

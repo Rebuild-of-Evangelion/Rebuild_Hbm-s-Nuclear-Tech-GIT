@@ -2,8 +2,9 @@ package com.hbm.tileentity.machine;
 
 import java.util.List;
 
+import com.hbm.config.BombConfig;
 import com.hbm.entity.effect.EntityCloudFleijaRainbow;
-import com.hbm.entity.logic.EntityNukeExplosionMK5;
+import com.hbm.entity.logic.EntityNukeExplosionMK3;
 import com.hbm.forgefluid.FFUtils;
 import com.hbm.forgefluid.ModForgeFluids;
 import com.hbm.handler.ArmorUtil;
@@ -328,21 +329,28 @@ public class TileEntityAMSBase extends TileEntity implements ITickable, IFluidHa
 	
 	private void explode() {
 		if(!world.isRemote) {
+
+			world.setBlockToAir(pos);
+
+			int radius = (int)(50 + (double)(tanks[2].getFluidAmount() + tanks[3].getFluidAmount()) / 16000D * 150);
+
+			EntityNukeExplosionMK3 exp = new EntityNukeExplosionMK3(world);
+			exp.posX = pos.getX() + 0.5;
+			exp.posY = pos.getY() + 0.5;
+			exp.posZ = pos.getZ() + 0.5;
+			exp.destructionRange = radius;
+			exp.speed = BombConfig.blastSpeed;
+			exp.coefficient = 1.0F;
+			exp.waste = false;
+			world.spawnEntity(exp);
 			
 			for(int i = 0; i < 10; i++) {
-
-	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 100);
+	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 100, BombConfig.blastSpeed);
 	    		cloud.posX = pos.getX() + rand.nextInt(201) - 100;
 	    		cloud.posY = pos.getY() + rand.nextInt(201) - 100;
 	    		cloud.posZ = pos.getZ() + rand.nextInt(201) - 100;
 	    		this.world.spawnEntity(cloud);
 			}
-			
-			int radius = (int)(50 + (double)(tanks[2].getFluidAmount() + tanks[3].getFluidAmount()) / 16000D * 150);
-			
-			world.spawnEntity(EntityNukeExplosionMK5.statFac(world, radius, pos.getX(), pos.getY(), pos.getZ()));
-			
-			world.setBlockToAir(pos);
 		}
 	}
 	
@@ -509,5 +517,4 @@ public class TileEntityAMSBase extends TileEntity implements ITickable, IFluidHa
 			tanks[3].readFromNBT(tags[3]);
 		}
 	}
-
 }

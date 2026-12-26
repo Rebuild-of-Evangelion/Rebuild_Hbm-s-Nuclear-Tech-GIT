@@ -119,7 +119,7 @@ public class TileEntityCore extends TileEntityMachineBase implements ITickable {
 					exp.waste = false;
 					world.spawnEntity(exp);
 
-					EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, size);
+					EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, size, BombConfig.blastSpeed);
 					cloud.posX = pos.getX();
 					cloud.posY = pos.getY();
 					cloud.posZ = pos.getZ();

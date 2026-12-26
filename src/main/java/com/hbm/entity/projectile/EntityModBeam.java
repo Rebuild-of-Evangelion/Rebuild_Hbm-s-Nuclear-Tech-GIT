@@ -466,13 +466,13 @@ public class EntityModBeam extends Entity implements IProjectile {
 				entity.speed = 25;
 				entity.coefficient = 1.0F;
 				entity.waste = false;
-	
-				this.world.spawnEntity(entity);
 	    		
-	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 10);
+	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 10, 25);
 	    		cloud.posX = this.posX;
 	    		cloud.posY = this.posY;
 	    		cloud.posZ = this.posZ;
+
+                this.world.spawnEntity(entity);
 	    		this.world.spawnEntity(cloud);
     		} else if(mode == 3) {
 				this.world.playSound(null, this.posX, this.posY, this.posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 100.0f, this.world.rand.nextFloat() * 0.1F + 0.9F);
@@ -485,13 +485,13 @@ public class EntityModBeam extends Entity implements IProjectile {
 				entity.speed = 25;
 				entity.coefficient = 1.0F;
 				entity.waste = false;
-	
-				this.world.spawnEntity(entity);
 	    		
-	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 20);
+	    		EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, 20, 25);
 	    		cloud.posX = this.posX;
 	    		cloud.posY = this.posY;
 	    		cloud.posZ = this.posZ;
+
+                this.world.spawnEntity(entity);
 	    		this.world.spawnEntity(cloud);
     		} else if(mode == 4) {
 				this.world.playSound(null, this.posX, this.posY, this.posZ, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.HOSTILE, 100.0f, this.world.rand.nextFloat() * 0.1F + 0.9F);

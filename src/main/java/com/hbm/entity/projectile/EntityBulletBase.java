@@ -581,12 +581,12 @@ public class EntityBulletBase extends Entity implements IProjectile {
 			entity.coefficient = 1.0F;
 			entity.waste = false;
 
-			this.world.spawnEntity(entity);
-
-			EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, config.rainbow);
+			EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(this.world, config.rainbow, 25);
 			cloud.posX = this.posX;
 			cloud.posY = this.posY;
 			cloud.posZ = this.posZ;
+
+			this.world.spawnEntity(entity);
 			this.world.spawnEntity(cloud);
 		}
 

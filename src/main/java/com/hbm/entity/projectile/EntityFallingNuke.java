@@ -2,13 +2,12 @@ package com.hbm.entity.projectile;
 
 import com.hbm.blocks.bomb.NukeCustom;
 
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.projectile.EntityThrowable;
-import net.minecraft.init.Blocks;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -58,33 +57,16 @@ public class EntityFallingNuke extends EntityThrowable {
 		this.lastTickPosX = this.prevPosX = posX;
 		this.lastTickPosY = this.prevPosY = posY;
 		this.lastTickPosZ = this.prevPosZ = posZ;
-		this.setPosition(posX + this.motionX, posY + this.motionY, posZ + this.motionZ);
-		
-		/*this.prevPosX = this.posX;
-		this.prevPosY = this.posY;
-		this.prevPosZ = this.posZ;
-		
-		this.posX += this.motionX;
-		this.posY += this.motionY;
-		this.posZ += this.motionZ;*/
-		
-		this.motionX *= 0.99;
-		this.motionZ *= 0.99;
-		this.motionY -= 0.05D;
-		
-		if(motionY < -1)
-			motionY = -1;
-        
-        this.rotation();
-        
-        if(this.world.getBlockState(new BlockPos((int)this.posX, (int)this.posY, (int)this.posZ)).getBlock() != Blocks.AIR)
-        {
-    		if(!this.world.isRemote)
-    		{
-				NukeCustom.explodeCustom(world, posX, posY, posZ, tnt, nuke, hydro, bale, dirty, schrab, sol, euph);
-	    		this.setDead();
-    		}
-        }
+
+		this.motionY -= 0.04D;
+		this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+
+		this.rotation();
+
+		if(this.onGround && !this.world.isRemote) {
+			NukeCustom.explodeCustom(world, posX, posY, posZ, tnt, nuke, hydro, bale, dirty, schrab, sol, euph);
+			this.setDead();
+		}
 	}
 	
 	public void rotation() {

@@ -65,7 +65,7 @@ public class ItemCell extends Item {
 
 						entityItem.world.spawnEntity(entity);
 
-						EntityCloudFleija cloud = new EntityCloudFleija(entityItem.world, (int) (BombConfig.aSchrabRadius * (FluidUtil.getFluidContained(entityItem.getItem()).amount / 1000.0F)));
+						EntityCloudFleija cloud = new EntityCloudFleija(entityItem.world, (int) (BombConfig.aSchrabRadius * (FluidUtil.getFluidContained(entityItem.getItem()).amount / 1000.0F)), 25);
 						cloud.posX = entityItem.posX;
 						cloud.posY = entityItem.posY;
 						cloud.posZ = entityItem.posZ;

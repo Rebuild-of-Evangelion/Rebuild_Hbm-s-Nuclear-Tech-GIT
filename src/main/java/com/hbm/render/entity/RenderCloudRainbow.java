@@ -76,5 +76,4 @@ public class RenderCloudRainbow extends Render<EntityCloudFleijaRainbow> {
 	protected ResourceLocation getEntityTexture(EntityCloudFleijaRainbow entity) {
 		return null;
 	}
-
 }

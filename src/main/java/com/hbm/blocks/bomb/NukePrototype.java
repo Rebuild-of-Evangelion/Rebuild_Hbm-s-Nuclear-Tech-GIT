@@ -115,7 +115,7 @@ public class NukePrototype extends BlockNukeBase {
 					entity.coefficient = 1.0F;
 					entity.waste = false;
 
-					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.prototypeRadius);
+					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.prototypeRadius, BombConfig.blastSpeed);
 					cloud.posX = x;
 					cloud.posY = y;
 					cloud.posZ = z;

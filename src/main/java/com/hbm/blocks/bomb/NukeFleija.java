@@ -115,7 +115,7 @@ public class NukeFleija extends BlockNukeBase {
 					explosion.coefficient = 1.0F;
 					explosion.waste = false;
 
-					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.fleijaRadius);
+					EntityCloudFleija cloud = new EntityCloudFleija(world, BombConfig.fleijaRadius, BombConfig.blastSpeed);
 					cloud.posX = x;
 					cloud.posY = y;
 					cloud.posZ = z;

@@ -110,7 +110,7 @@ public class NukeSolinium extends BlockNukeBase {
 				explosion.waste = false;
 				explosion.extType = 1;
 
-				EntityCloudSolinium cloud = new EntityCloudSolinium(world, BombConfig.soliniumRadius);
+				EntityCloudSolinium cloud = new EntityCloudSolinium(world, BombConfig.soliniumRadius, BombConfig.blastSpeed);
 				cloud.posX = x;
 				cloud.posY = y;
 				cloud.posZ = z;

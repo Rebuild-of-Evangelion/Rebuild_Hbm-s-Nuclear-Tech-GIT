@@ -121,7 +121,7 @@ public class NukeCustom extends BlockNukeBase {
     		entity.extType = 1;
     		world.spawnEntity(entity);
 
-    		EntityCloudSolinium cloud = new EntityCloudSolinium(world, (int)sol);
+    		EntityCloudSolinium cloud = new EntityCloudSolinium(world, (int) sol, BombConfig.blastSpeed);
     		cloud.setPosition(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5);
     		world.spawnEntity(cloud);
 
@@ -139,7 +139,7 @@ public class NukeCustom extends BlockNukeBase {
     		entity.waste = false;
     		world.spawnEntity(entity);
 
-    		EntityCloudFleija cloud = new EntityCloudFleija(world, (int)schrab);
+    		EntityCloudFleija cloud = new EntityCloudFleija(world, (int)schrab, BombConfig.blastSpeed);
     		cloud.setPosition(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5);
     		world.spawnEntity(cloud);
 
@@ -207,16 +207,17 @@ public class NukeCustom extends BlockNukeBase {
 			TileEntityNukeCustom bomb = (TileEntityNukeCustom) world.getTileEntity(pos);
 
 			if (bomb.tnt > 0 || bomb.nuke > 0 || bomb.hydro > 0 || bomb.bale > 0 || bomb.schrab > 0 || bomb.sol > 0 || bomb.euph > 0) {
-				bomb.clearSlots();
-				world.setBlockToAir(pos);
-
-				world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
 				if (bomb.isFalling(bomb.inventory)) {
 					EntityFallingNuke entity = new EntityFallingNuke(world, bomb.tnt, bomb.nuke, bomb.hydro, bomb.bale, bomb.dirty, bomb.schrab, bomb.sol, bomb.euph);
-					entity.getDataManager().set(EntityFallingNuke.FACING, world.getBlockState(new BlockPos(x, y, z)).getValue(FACING));
+					entity.getDataManager().set(EntityFallingNuke.FACING, world.getBlockState(pos).getValue(FACING));
 					entity.setPositionAndRotation(x + 0.5, y, z + 0.5, 0, 0);
+					bomb.clearSlots();
+					world.setBlockToAir(pos);
 					world.spawnEntity(entity);
 				} else {
+					world.playSound(null, x, y, z, SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 1.0f, world.rand.nextFloat() * 0.1F + 0.9F);
+					bomb.clearSlots();
+					world.setBlockToAir(pos);
 					NukeCustom.explodeCustom(world, x + 0.5, y + 0.5, z + 0.5, bomb.tnt, bomb.nuke, bomb.hydro, bomb.bale, bomb.dirty, bomb.schrab, bomb.sol, bomb.euph);
 				}
 			}

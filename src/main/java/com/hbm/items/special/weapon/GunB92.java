@@ -136,18 +136,17 @@ public class GunB92 extends Item implements IHasCustomModel {
 							exp.posY = entity.posY;
 							exp.posZ = entity.posZ;
 							if(!EntityNukeExplosionMK3.isJammed(world, exp)){
-								
 								exp.destructionRange = 50;
 								exp.speed = 25;
 								exp.coefficient = 1.0F;
 								exp.waste = false;
 
-								world.spawnEntity(exp);
-
-								EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, 50);
+								EntityCloudFleijaRainbow cloud = new EntityCloudFleijaRainbow(world, 50, 25);
 								cloud.posX = entity.posX;
 								cloud.posY = entity.posY;
 								cloud.posZ = entity.posZ;
+
+								world.spawnEntity(exp);
 								world.spawnEntity(cloud);
 							}
 						}

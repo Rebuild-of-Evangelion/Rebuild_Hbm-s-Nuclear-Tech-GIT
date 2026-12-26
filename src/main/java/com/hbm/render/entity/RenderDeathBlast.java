@@ -1,12 +1,10 @@
 package com.hbm.render.entity;
 
+import com.hbm.main.ResourceManager;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.entity.logic.EntityDeathBlast;
-import com.hbm.lib.RefStrings;
 import com.hbm.main.ClientProxy;
-import com.hbm.render.amlfrom1710.AdvancedModelLoader;
-import com.hbm.render.amlfrom1710.IModelCustom;
 import com.hbm.render.amlfrom1710.Vec3;
 
 import net.minecraft.client.renderer.BufferBuilder;
@@ -23,8 +21,6 @@ import net.minecraftforge.fml.client.registry.IRenderFactory;
 public class RenderDeathBlast extends Render<EntityDeathBlast> {
 
 	public static final IRenderFactory<EntityDeathBlast> FACTORY = (RenderManager man) -> {return new RenderDeathBlast(man);};
-	
-	private static final IModelCustom sphere = AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/sphere.obj"));
 	
 	protected RenderDeathBlast(RenderManager renderManager) {
 		super(renderManager);
@@ -89,7 +85,7 @@ public class RenderDeathBlast extends Render<EntityDeathBlast> {
 		GL11.glPushMatrix();
         GL11.glTranslatef((float)x, (float)y, (float)z);
         GlStateManager.disableLighting();
-        GlStateManager.enableCull();
+		GlStateManager.disableCull();
         GlStateManager.disableTexture2D();
         GlStateManager.alphaFunc(GL11.GL_GEQUAL, 0);
 		
@@ -104,21 +100,21 @@ public class RenderDeathBlast extends Render<EntityDeathBlast> {
 		GlStateManager.enableBlend();
         GL11.glScaled(scale, scale, scale);
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        sphere.renderAll();
+		ResourceManager.sphere.renderAll();
 
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glScaled(1.25, 1.25, 1.25);
         GlStateManager.color(1.0F, 0, 0, alpha * 0.125F);
         
         for(int i = 0; i < 8; i++) {
-        	sphere.renderAll();
+			ResourceManager.sphere.renderAll();
             GL11.glScaled(1.05, 1.05, 1.05);
         }
         
         GlStateManager.disableBlend();
         GlStateManager.enableLighting();
         GlStateManager.enableTexture2D();
-        GlStateManager.disableCull();
+		GlStateManager.enableCull();
         GlStateManager.alphaFunc(GL11.GL_GEQUAL, 0.1F);
         GlStateManager.color(1, 1, 1, 1);
         
@@ -132,7 +128,4 @@ public class RenderDeathBlast extends Render<EntityDeathBlast> {
 	protected ResourceLocation getEntityTexture(EntityDeathBlast entity) {
 		return null;
 	}
-
-	
-	
 }

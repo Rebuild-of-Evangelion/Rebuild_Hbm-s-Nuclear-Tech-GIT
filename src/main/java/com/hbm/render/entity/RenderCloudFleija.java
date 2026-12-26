@@ -1,10 +1,8 @@
 package com.hbm.render.entity;
 
+import com.hbm.main.ResourceManager;
 import org.lwjgl.opengl.GL11;
 import com.hbm.entity.effect.EntityCloudFleija;
-import com.hbm.lib.RefStrings;
-import com.hbm.render.amlfrom1710.AdvancedModelLoader;
-import com.hbm.render.amlfrom1710.IModelCustom;
 
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.Render;
@@ -14,20 +12,11 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.registry.IRenderFactory;
 
 public class RenderCloudFleija extends Render<EntityCloudFleija> {
-
-	private static final ResourceLocation objTesterModelRL = new ResourceLocation(/*"/assets/" + */RefStrings.MODID, "models/Sphere.obj");
-	private IModelCustom blastModel;
-    private ResourceLocation blastTexture;
-    public float scale = 0;
-    public float ring = 0;
     
     public static final IRenderFactory<EntityCloudFleija> FACTORY = (RenderManager man) -> {return new RenderCloudFleija(man);};
-	
+
 	protected RenderCloudFleija(RenderManager renderManager) {
 		super(renderManager);
-		blastModel = AdvancedModelLoader.loadModel(objTesterModelRL);
-    	blastTexture = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/BlastFleija.png");
-    	scale = 0;
 	}
 	
 	@Override
@@ -36,32 +25,23 @@ public class RenderCloudFleija extends Render<EntityCloudFleija> {
         GL11.glTranslatef((float)x, (float)y, (float)z);
         GlStateManager.disableLighting();
         GL11.glDisable(GL11.GL_LIGHTING);
-        GlStateManager.enableCull();
-       // GlStateManager.shadeModel(GL11.GL_SMOOTH);
-       // GlStateManager.enableBlend();
-        //GlStateManager.blendFunc(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA);
-       // GlStateManager.disableAlpha();
-        
-        float s = cloud.age+partialTicks;
-        GL11.glScalef(s, s, s);
-        
-        
-        bindTexture(blastTexture);
-        blastModel.renderAll();
-       /* ResourceManager.normal_fadeout.use();
-        GL20.glUniform4f(GL20.glGetUniformLocation(ResourceManager.normal_fadeout.getShaderId(), "color"), 0.2F*2, 0.92F*2, 0.83F*2, 1F);
-        GL20.glUniform1f(GL20.glGetUniformLocation(ResourceManager.normal_fadeout.getShaderId(), "fadeout_mult"), 2.5F);
-        ResourceManager.sphere_hq.renderAll();
-        GL11.glScalef(1.5F, 1.5F, 1.5F);
-        GL20.glUniform1f(GL20.glGetUniformLocation(ResourceManager.normal_fadeout.getShaderId(), "fadeout_mult"), 0.5F);
-        ResourceManager.sphere_hq.renderAll();
-        HbmShaderManager2.releaseShader();*/
-        
-        //GlStateManager.enableAlpha();
-       // GlStateManager.disableBlend();
+		GlStateManager.disableCull();
+
+		double r = cloud.getScale();
+		double t = cloud.age + partialTicks;
+		double processed = (t + 1.0D) * (cloud.getSpeed() + t / 2.0D);
+		float s = (float) (r * Math.sqrt(Math.min(1.0D, processed / (4.0D * r * r))));
+		GL11.glScalef(s, s, s);
+
+		GlStateManager.disableTexture2D();
+		GlStateManager.color(1F, 38 / 255F, 0F, 1F);
+		ResourceManager.sphere.renderAll();
+		GlStateManager.color(1F, 1F, 1F, 1F);
+		GlStateManager.enableTexture2D();
+
         GlStateManager.enableLighting();
         GL11.glEnable(GL11.GL_LIGHTING);
-       // GlStateManager.shadeModel(GL11.GL_FLAT);
+		GlStateManager.enableCull();
         GL11.glPopMatrix();
 	}
 	
@@ -70,7 +50,6 @@ public class RenderCloudFleija extends Render<EntityCloudFleija> {
 
 	@Override
 	protected ResourceLocation getEntityTexture(EntityCloudFleija entity) {
-		return blastTexture;
+		return null;
 	}
-
 }

@@ -1,11 +1,9 @@
 package com.hbm.render.entity;
 
+import com.hbm.main.ResourceManager;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.entity.effect.EntityCloudSolinium;
-import com.hbm.lib.RefStrings;
-import com.hbm.render.amlfrom1710.AdvancedModelLoader;
-import com.hbm.render.amlfrom1710.IModelCustom;
 
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.Render;
@@ -16,18 +14,13 @@ import net.minecraftforge.fml.client.registry.IRenderFactory;
 public class RenderCloudSolinium extends Render<EntityCloudSolinium> {
 
 	public static final IRenderFactory<EntityCloudSolinium> FACTORY = (RenderManager man) -> {return new RenderCloudSolinium(man);};
-	
-	private static final ResourceLocation objTesterModelRL = new ResourceLocation(/*"/assets/" + */RefStrings.MODID, "models/Sphere.obj");
-	private IModelCustom blastModel;
-    private ResourceLocation blastTexture;
+
     public float scale = 0;
     public float ring = 0;
-    
+
 	protected RenderCloudSolinium(RenderManager renderManager) {
 		super(renderManager);
-		blastModel = AdvancedModelLoader.loadModel(objTesterModelRL);
-    	blastTexture = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/BlastSolinium.png");
-    	scale = 0;
+		scale = 0;
 	}
 	
 	@Override
@@ -37,11 +30,18 @@ public class RenderCloudSolinium extends Render<EntityCloudSolinium> {
         GL11.glDisable(GL11.GL_LIGHTING);
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
-        
-        GL11.glScalef(cloud.age, cloud.age, cloud.age);
-        
-        bindTexture(blastTexture);
-        blastModel.renderAll();
+
+		double r = cloud.getScale();
+		double t = cloud.age + partialTicks;
+		double processed = (t + 1.0D) * (cloud.getSpeed() + t / 2.0D);
+		float s = (float) (r * Math.sqrt(Math.min(1.0D, processed / (4.0D * r * r))));
+		GL11.glScalef(s, s, s);
+
+		GlStateManager.disableTexture2D();
+		GlStateManager.color(0F, 187 / 255F, 1F, 1F);
+		ResourceManager.sphere.renderAll();
+		GlStateManager.color(1F, 1F, 1F, 1F);
+		GlStateManager.enableTexture2D();
         GlStateManager.enableCull();
         GL11.glPopMatrix();
 	}
@@ -50,5 +50,4 @@ public class RenderCloudSolinium extends Render<EntityCloudSolinium> {
 	protected ResourceLocation getEntityTexture(EntityCloudSolinium entity) {
 		return null;
 	}
-
 }

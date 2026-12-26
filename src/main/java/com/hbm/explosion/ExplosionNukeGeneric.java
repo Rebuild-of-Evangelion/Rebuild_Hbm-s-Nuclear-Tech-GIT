@@ -735,6 +735,7 @@ public class ExplosionNukeGeneric {
 			}
 			
 			if(m == Material.CACTUS || m == Material.CORAL || m == Material.LEAVES || m == Material.PLANTS || m == Material.SPONGE || m == Material.VINE || m == Material.GOURD || m == Material.WOOD) {
+				world.removeTileEntity(pos);
 				world.setBlockToAir(pos);
 			}
 		}

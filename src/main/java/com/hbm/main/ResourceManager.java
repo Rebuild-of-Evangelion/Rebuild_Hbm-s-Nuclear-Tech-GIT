@@ -1,5 +1,6 @@
 package com.hbm.main;
 
+import com.hbm.render.amlfrom1710.Tessellator;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.animloader.AnimatedModel;
@@ -112,7 +113,7 @@ public class ResourceManager {
 	public static final IModelCustom turret_brandon = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turrets/turret_brandon.obj")).asVBO();
 
 	public static final IModelCustom turret_howard_damaged = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/turrets/turret_howard_damaged.obj")).asVBO();
-	
+
 	//Satellites
 	public static final IModelCustom sat_base = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sat_base.obj")).asVBO();
 	public static final IModelCustom sat_radar = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sat_radar.obj")).asVBO();
@@ -177,6 +178,7 @@ public class ResourceManager {
 	public static IModelCustom sphere_uv = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sphere_uv.obj")).asVBO();
 	public static final IModelCustom sphere_uv_anim = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sphere_uv.hmf"));
 	public static IModelCustom sphere_hq = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sphere_hq.obj")).asVBO();
+	public static final IModelCustom sphere = new ProceduralSphere();
 
 	//Meteor
 	public static final IModelCustom meteor = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/meteor.obj")).asVBO();
@@ -207,10 +209,10 @@ public class ResourceManager {
 	public static final ResourceLocation fatman_mininuke_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/fatman_mininuke.png");
 	public static final ResourceLocation fatman_balefire_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/fatman_balefire.png");
 	public static final ResourceLocation fatman_minimirv_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/fatman_minimirv.png");
-	
+
 	public static final IModelCustom grenade_frag = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/grenade_frag.obj")).asVBO();
 	public static final IModelCustom grenade_aschrab = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/grenade_aschrab.obj")).asVBO();
-	
+
 	public static final IModelCustom armor_bj = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/BJ.obj")).asVBO();
 	public static final IModelCustom armor_hev = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/hev.obj")).asVBO();
 	public static final IModelCustom armor_hat = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/hat.obj")).asVBO();
@@ -222,13 +224,13 @@ public class ResourceManager {
 	public static final IModelCustom armor_dnt = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/dnt.obj")).asVBO();
 	public static final IModelCustom armor_mod_tesla = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/mod_tesla.obj")).asVBO();
 	public static final IModelCustom armor_wings = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/murk.obj")).asVBO();
-	
+
 	//Centrifuge
 	public static final IModelCustom centrifuge = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/centrifuge.obj")).asVBO();
 	public static final IModelCustom centrifuge_gas = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/centrifuge_gas.obj")).asVBO();
 	public static final IModelCustom silex = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/silex.obj")).asVBO();
 	public static final IModelCustom fel = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/fel.obj")).asVBO();
-	
+
 	//Magnusson Device
 	public static final IModelCustom microwave = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/microwave.obj")).asVBO();
 
@@ -263,10 +265,10 @@ public class ResourceManager {
 
 	//Waste Drum
 	public static final IModelCustom waste_drum = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/drum.obj")).asVBO();
-	
+
 	//Deuterium Tower
 	public static final IModelCustom deuterium_tower = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/machine_deuterium_tower.obj")).asVBO();
-	
+
 	//Vault Door
 	public static final IModelCustom vault_cog = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/vault_cog.obj")).asVBO();
 	public static final IModelCustom vault_frame = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/vault_frame.obj")).asVBO();
@@ -291,14 +293,14 @@ public class ResourceManager {
 	public static WavefrontObjDisplayList round_airlock_door;
 	public static WavefrontObjDisplayList secure_access_door;
 	public static WavefrontObjDisplayList sliding_seal_door;
-	
+
 	//Tesla Coil
 	public static final IModelCustom tesla = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/tesla.obj")).asVBO();
 	public static final IModelCustom teslacrab = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mobs/teslacrab.obj")).asVBO();
 	public static final IModelCustom taintcrab = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mobs/taintcrab.obj")).asVBO();
 	public static final IModelCustom maskman = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mobs/maskman.obj")).asVBO();
 	public static final IModelCustom ufo = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/mobs/ufo.obj")).asVBO();
-	
+
 	//Belt
 	public static final IModelCustom arrow = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/blocks/arrow.obj")).asVBO();
 
@@ -342,19 +344,19 @@ public class ResourceManager {
 	//Large Turbine
 	public static final IModelCustom turbine = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/turbine.obj")).asVBO();
 	public static final IModelCustom chungus = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/chungus.obj")).asVBO();
-	
+
 	//Cooling Tower
 	public static final IModelCustom tower_small = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/tower_small.obj")).asVBO();
 	public static final IModelCustom tower_large = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/tower_large.obj")).asVBO();
 
 	public static final IModelCustom condenser = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/condenser.obj")).asVBO();
-	
+
 	//Deuterium Tower
 	public static final ResourceLocation deuterium_tower_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/machine_deuterium_tower.png");
-	
+
 	//IGen
 	public static final IModelCustom igen = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/igen.obj")).asVBO();
-	
+
 	//Firebox, and the lot
 	public static final IModelCustom heater_firebox = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/firebox.obj")).asVBO();
 	public static final IModelCustom heater_oven = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/heating_oven.obj")).asVBO();
@@ -362,13 +364,13 @@ public class ResourceManager {
 	public static final IModelCustom heater_electric = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/electric_heater.obj")).asVBO();
 	public static final IModelCustom heater_heatex = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/heatex.obj")).asVBO();
 	public static final IModelCustom furnace_iron = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/furnace_iron.obj")).asVBO();
-	
+
 	//Heat-Based Machines
 	public static final IModelCustom furnace_steel = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/furnace_steel.obj")).asVBO();
 	public static final IModelCustom heat_boiler = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/boiler.obj")).asVBO();
 	public static final IModelCustom crucible_heat = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/crucible.obj")).asVBO();
 	public static final IModelCustom combination_oven = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/combination_oven.obj")).asVBO();
-	
+
 	//Bombs
 	public static final IModelCustom bomb_solinium = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/ufp.obj")).asVBO();
 	public static final IModelCustom bomb_n2 = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/n2.obj")).asVBO();
@@ -393,10 +395,10 @@ public class ResourceManager {
 	public static final IModelCustom mine_fat = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/bombs/mine_fat.obj")).asVBO();
 
 	public static IModelCustom spinny_light = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/spinny_light.obj")).asVBO();
-	
+
 	//Derrick
 	public static final IModelCustom derrick = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/derrick.obj")).asVBO();
-	
+
 	//Missile Parts
 	public static final IModelCustom missile_pad = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/missilePad.obj")).asVBO();
 	public static final IModelCustom missile_assembly = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/missile_assembly.obj")).asVBO();
@@ -478,7 +480,7 @@ public class ResourceManager {
 	public static final ResourceLocation rbmk_crane_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/rbmk_crane.png");
 	public static final ResourceLocation mini_nuke_tex = new ResourceLocation(RefStrings.MODID, "textures/models/projectiles/mini_nuke.png");
 	public static final ResourceLocation grenade_tex = new ResourceLocation(RefStrings.MODID, "textures/models/projectiles/grenade.png");
-	
+
 	public static final WavefrontObject rbmk_element = (WavefrontObject) AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/rbmk/rbmk_element.obj"));
 	public static final WavefrontObject rbmk_reflector = (WavefrontObject) AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/rbmk/rbmk_reflector.obj"));
 	public static final WavefrontObject rbmk_rods = (WavefrontObject) AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/rbmk/rbmk_rods.obj"));
@@ -486,7 +488,7 @@ public class ResourceManager {
 	public static final IModelCustom rbmk_debris = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/rbmk/debris.obj")).asVBO();
 	public static final ResourceLocation rbmk_console_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/rbmk_control.png");
 	public static final IModelCustom anvil = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/blocks/anvil.obj")).asVBO();
-	
+
 	//RBMK DEBRIS
 	public static final IModelCustom deb_blank = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/projectiles/deb_blank.obj")).asVBO();
 	public static final IModelCustom deb_element = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/projectiles/deb_element.obj")).asVBO();
@@ -494,17 +496,17 @@ public class ResourceManager {
 	public static final IModelCustom deb_rod = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/projectiles/deb_rod.obj")).asVBO();
 	public static final IModelCustom deb_lid = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/projectiles/deb_lid.obj")).asVBO();
 	public static final IModelCustom deb_graphite = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/projectiles/deb_graphite.obj")).asVBO();
-	
+
 	//SatDock
 	public static final IModelCustom satDock = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/sat_dock.obj")).asVBO();
 
 	//Solar Tower
 	public static final IModelCustom solar_boiler = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/solar_boiler.obj")).asVBO();
 	public static final IModelCustom solar_mirror = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/solar_mirror.obj")).asVBO();
-	
+
 	//Radar
 	public static final IModelCustom radar = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/radar.obj")).asVBO();
-	
+
 	//ITER
 	public static final ResourceLocation iter_glass = new ResourceLocation(RefStrings.MODID, "textures/models/iter/glass.png");
 	public static final ResourceLocation iter_microwave = new ResourceLocation(RefStrings.MODID, "textures/models/iter/microwave.png");
@@ -525,7 +527,7 @@ public class ResourceManager {
 	public static final ResourceLocation watz_pump_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/watz_pump.png");
 
 	//FENSU
-	public static final ResourceLocation[] fensu_tex = new ResourceLocation[] { 
+	public static final ResourceLocation[] fensu_tex = new ResourceLocation[] {
 		new ResourceLocation(RefStrings.MODID, "textures/models/machines/fensus/fensu_white.png"),
 		new ResourceLocation(RefStrings.MODID, "textures/models/machines/fensus/fensu_orange.png"),
 		new ResourceLocation(RefStrings.MODID, "textures/models/machines/fensus/fensu_magenta.png"),
@@ -546,7 +548,7 @@ public class ResourceManager {
 
 	public static final ResourceLocation jshotgun_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/jade_shotgun.png");
 	public static final ResourceLocation jshotgun_lmap = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/jade_shotgun_lmap.png");
-	
+
 	//Forcefield
 	public static final IModelCustom forcefield_top = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/forcefield_top.obj")).asVBO();
 
@@ -616,7 +618,7 @@ public class ResourceManager {
 	public static final ResourceLocation turret_tau_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/freons/turret_tau.png");
 	public static final ResourceLocation turret_mg_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/freons/turret_mg.png");
 	public static final ResourceLocation turret_rocket_launcher_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/freons/turret_rocket_launcher.png");
-	
+
 	//Old turrets
 	public static final ResourceLocation turret_ciws_base_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/cwis_base.png");
 	public static final ResourceLocation turret_ciws_rotor_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/cwis_rotor.png");
@@ -648,9 +650,9 @@ public class ResourceManager {
 	public static final ResourceLocation turret_carriage_ciws_rusted = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/rusted/carriage_ciws.png");
 	public static final ResourceLocation turret_howard_rusted = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/rusted/howard.png");
 	public static final ResourceLocation turret_howard_barrels_rusted = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/rusted/howard_barrels.png");
-	
+
 	public static final ResourceLocation brandon_explosive = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/brandon_drum.png");
-	
+
 	//Landmines
 	public static final ResourceLocation mine_ap_grass_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_grass.png");
 	public static final ResourceLocation mine_ap_desert_tex = new ResourceLocation(Tags.MODID, "textures/models/bombs/mine_ap_desert.png");
@@ -662,7 +664,7 @@ public class ResourceManager {
 
 	//Derrick
 	public static final ResourceLocation derrick_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/derrick.png");
-	
+
 	//Pumpjack
 	public static final ResourceLocation pumpjack_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/pumpjack.png");
 	public static final ResourceLocation fracking_tower_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/fracking_tower.png");
@@ -678,7 +680,7 @@ public class ResourceManager {
 	public static final ResourceLocation catalytic_reformer_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/catalytic_reformer.png");
 	public static final ResourceLocation hydrotreater_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/hydrotreater.png");
 	public static final ResourceLocation coker_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/coker.png");
-	
+
 	//Flare Stack
 	public static final ResourceLocation oilflare_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/flare_stack.png");
 
@@ -687,7 +689,7 @@ public class ResourceManager {
 	public static final ResourceLocation tank_label_tex = new ResourceLocation(RefStrings.MODID, "textures/models/tank/tank_NONE.png");
 	public static final ResourceLocation bat9000_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/bat9000.png");
 	public static final ResourceLocation orbus_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/orbus.png");
-	
+
 	//Cable
 	public static final ResourceLocation cable_neo_tex = new ResourceLocation(RefStrings.MODID, "textures/blocks/cable_neo.png");
 
@@ -700,7 +702,7 @@ public class ResourceManager {
 	//Pipe
 	public static final ResourceLocation pipe_neo_tex = new ResourceLocation(RefStrings.MODID, "textures/blocks/pipe_neo.png");
 	public static final ResourceLocation pipe_neo_succ_tex = new ResourceLocation(RefStrings.MODID, "textures/blocks/pipe_neo_succ.png");
-	
+
 	//Turbofan
 	public static final ResourceLocation turbofan_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/turbofan.png");
 	public static final ResourceLocation turbofan_back_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/turbofan_back.png");
@@ -710,19 +712,19 @@ public class ResourceManager {
 	//Large Turbine
 	public static final ResourceLocation turbine_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/turbine.png");
 	public static final ResourceLocation chungus_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/chungus.png");
-	
+
 	//Cooling Tower
 	public static final ResourceLocation tower_small_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/tower_small.png");
 	public static final ResourceLocation tower_large_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/tower_large.png");
 	public static final ResourceLocation condenser_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/condenser.png");
-	
+
 	//IGen
 	public static final ResourceLocation igen_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/igen.png");
 	public static final ResourceLocation igen_rotor = new ResourceLocation(RefStrings.MODID, "textures/models/machines/igen_rotor.png");
 	public static final ResourceLocation igen_cog = new ResourceLocation(RefStrings.MODID, "textures/models/machines/igen_cog.png");
 	public static final ResourceLocation igen_arm = new ResourceLocation(RefStrings.MODID, "textures/models/machines/igen_arm.png");
 	public static final ResourceLocation igen_pistons = new ResourceLocation(RefStrings.MODID, "textures/models/machines/igen_pistons.png");
-    
+
     //Firebox and the lot
 	public static final ResourceLocation heater_firebox_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/firebox.png");
 	public static final ResourceLocation heater_oven_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/heating_oven.png");
@@ -748,13 +750,13 @@ public class ResourceManager {
 	public static final ResourceLocation epress_head_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/epress_head.png");
 
 	public static final ResourceLocation bm_box_lever_tex = new ResourceLocation(RefStrings.MODID, "textures/models/turrets/bm_box_lever.png");
-	
+
 	//Assembler
 	public static final ResourceLocation assembler_body_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembler_base_new.png");
 	public static final ResourceLocation assembler_cog_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembler_cog_new.png");
 	public static final ResourceLocation assembler_slider_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembler_slider_new.png");
 	public static final ResourceLocation assembler_arm_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembler_arm_new.png");
-	
+
 	//Chemplant
 	public static final ResourceLocation chemplant_body_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/chemplant_base_new.png");
 	public static final ResourceLocation chemplant_spinner_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/chemplant_spinner_new.png");
@@ -777,7 +779,7 @@ public class ResourceManager {
 	public static final ResourceLocation centrifuge_gas_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/centrifuge_gas.png");
 	public static final ResourceLocation silex_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/silex.png");
 	public static final ResourceLocation fel_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/fel.png");
-	
+
 	//Magnusson Device
 	public static final ResourceLocation microwave_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/microwave.png");
 
@@ -788,7 +790,7 @@ public class ResourceManager {
 
 	//Excavator
 	public static final ResourceLocation excavator_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/excavator.png");
-	
+
 	//Crystallizer
 	public static final ResourceLocation crystallizer_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/crystallizer.png");
 	public static final ResourceLocation crystallizer_spinner_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/crystallizer_spinner.png");
@@ -804,10 +806,10 @@ public class ResourceManager {
 	public static final ResourceLocation cyclotron_gavel_filled = new ResourceLocation(RefStrings.MODID, "textures/models/machines/cyclotron_gavel_filled.png");
 	public static final ResourceLocation cyclotron_coin = new ResourceLocation(RefStrings.MODID, "textures/models/machines/cyclotron_coin.png");
 	public static final ResourceLocation cyclotron_coin_filled = new ResourceLocation(RefStrings.MODID, "textures/models/machines/cyclotron_coin_filled.png");
-	
+
 	//Waste Drum
 	public static final ResourceLocation waste_drum_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/drum_gray.png");
-	
+
 	//RTG
 	public static final ResourceLocation rtg_connector_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/rtg_connector.png");
 
@@ -922,7 +924,7 @@ public class ResourceManager {
 	public static final ResourceLocation secure_access_door_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/secure_access_door.png");
 	public static final ResourceLocation sliding_seal_door_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/sliding_seal_door.png");
 	public static final ResourceLocation sliding_gate_door_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/sliding_gate_door.png");
-	
+
 	//Silo hatch
 	public static final ResourceLocation hatch_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/hatchtexture.png");
 
@@ -965,7 +967,7 @@ public class ResourceManager {
 	public static final ResourceLocation boltgun_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/boltgun.png");
 	public static final ResourceLocation hs_sword_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/hs_sword.png");
 	public static final ResourceLocation hf_sword_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/hf_sword.png");
-	
+
 	public static final ResourceLocation brimstone_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/brimstone.png");
 	public static final ResourceLocation hk69_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/hk69.png");
 	public static final ResourceLocation deagle_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/deagle.png");
@@ -994,6 +996,20 @@ public class ResourceManager {
 
 	public static ResourceLocation lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/lance.png");
 
+	static {
+		loadLance();
+	}
+
+	public static void loadLance() {
+		if (GeneralConfig.evangelion) {
+			lance = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/longinus_spear.obj")).asVBO();
+			lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/longinus_spear.png");
+		} else {
+			lance = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/weapons/lance.obj")).asVBO();
+			lance_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/lance.png");
+		}
+	}
+
 	public static final ResourceLocation bj_eyepatch = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_eyepatch.png");
 	public static final ResourceLocation bj_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_leg.png");
 	public static final ResourceLocation bj_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/bj_chest.png");
@@ -1003,7 +1019,7 @@ public class ResourceManager {
 	public static final ResourceLocation hev_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/hev_leg.png");
 	public static final ResourceLocation hev_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/hev_chest.png");
 	public static final ResourceLocation hev_arm = new ResourceLocation(RefStrings.MODID, "textures/armor/hev_arm.png");
-	
+
 	public static final ResourceLocation ajr_helmet = new ResourceLocation(RefStrings.MODID, "textures/armor/ajr_helmet.png");
 	public static final ResourceLocation ajr_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/ajr_leg.png");
 	public static final ResourceLocation ajr_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/ajr_chest.png");
@@ -1028,14 +1044,14 @@ public class ResourceManager {
 	public static final ResourceLocation dnt_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/dnt_leg.png");
 	public static final ResourceLocation dnt_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/dnt_chest.png");
 	public static final ResourceLocation dnt_arm = new ResourceLocation(RefStrings.MODID, "textures/armor/dnt_arm.png");
-	
+
 	public static final ResourceLocation hat = new ResourceLocation(RefStrings.MODID, "textures/armor/hat.png");
 	public static final ResourceLocation goggles = new ResourceLocation(RefStrings.MODID, "textures/armor/goggle_glasses.png");
 	public static final ResourceLocation mod_tesla = new ResourceLocation(RefStrings.MODID, "textures/armor/mod_tesla.png");
 	public static final ResourceLocation wings_murk = new ResourceLocation(RefStrings.MODID, "textures/armor/wings_murk.png");
 	public static final ResourceLocation wings_bob = new ResourceLocation(RefStrings.MODID, "textures/armor/wings_bob.png");
 	//public static final ResourceLocation wings_solstice = new ResourceLocation(RefStrings.MODID, "textures/armor/wings_solstice.png");
-	
+
 	////Texture Entities
 
 	//Vortex
@@ -1046,23 +1062,23 @@ public class ResourceManager {
 	public static final ResourceLocation vortex_hit = new ResourceLocation(RefStrings.MODID, "textures/particle/vortex_hit.png");
 	public static final ResourceLocation vortex_beam2 = new ResourceLocation(RefStrings.MODID, "textures/particle/vortex_beam2.png");
 	public static final ResourceLocation vortex_flash = new ResourceLocation(RefStrings.MODID, "textures/particle/vortex_flash.png");
-	
+
 	public static final ResourceLocation white = new ResourceLocation(RefStrings.MODID, "textures/misc/white.png");
-	
+
 	//ChickenCom plasma gun
 	public static final ResourceLocation cc_plasma_cannon_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/cc_assault_rifle.png");
-	
+
 	//Gluon gun
 	public static final ResourceLocation egon_hose_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/egon_hose.png");
 	public static final ResourceLocation egon_display_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/egon_display.png");
 	public static final ResourceLocation egon_backpack_tex = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/egon.png");
-	
+
 	public static final ResourceLocation crucible_spark = new ResourceLocation(RefStrings.MODID, "textures/misc/crucible_spark.png");
-	
+
 	public static final ResourceLocation lut = new ResourceLocation(RefStrings.MODID, "textures/misc/neutrallut.png");
-	
+
 	public static final ResourceLocation spinny_light_tex = new ResourceLocation(RefStrings.MODID, "textures/blocks/spinnylight.png");
-	
+
 	//Blast
 	public static final ResourceLocation tomblast = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/tomblast.png");
 	public static final ResourceLocation dust = new ResourceLocation(RefStrings.MODID, "textures/models/explosion/dust.png");
@@ -1097,7 +1113,7 @@ public class ResourceManager {
 	public static final ResourceLocation twigs_and_leaves = new ResourceLocation(RefStrings.MODID, "textures/misc/twigs_and_leaves.png");
 	public static final ResourceLocation wood_fragments = new ResourceLocation(RefStrings.MODID, "textures/misc/wood_shards.png");
 	public static final ResourceLocation smoke_anim0 = new ResourceLocation(RefStrings.MODID, "textures/misc/smo0_blur4.png");
-	
+
 	public static final ResourceLocation fresnel_l = new ResourceLocation(RefStrings.MODID, "textures/models/bfg/fresnel.png");
 	public static final ResourceLocation fresnel_m = new ResourceLocation(RefStrings.MODID, "textures/models/bfg/fresnel_m.png");
 	public static final ResourceLocation fresnel_ms = new ResourceLocation(RefStrings.MODID, "textures/models/bfg/fresnel_ms.png");
@@ -1105,7 +1121,7 @@ public class ResourceManager {
 
 	//Projectiles
 	public static final ResourceLocation flechette_tex = new ResourceLocation(RefStrings.MODID, "textures/models/projectiles/flechette.png");
-	
+
 	//Bomber
 	public static final ResourceLocation dornier_0_tex = new ResourceLocation(RefStrings.MODID, "textures/models/planes/dornier_0.png");
 	public static final ResourceLocation dornier_1_tex = new ResourceLocation(RefStrings.MODID, "textures/models/planes/dornier_1.png");
@@ -1341,7 +1357,7 @@ public class ResourceManager {
 	public static final ResourceLocation mp_w_15_balefire_tex = new ResourceLocation(RefStrings.MODID, "textures/models/missile_parts/warheads/mp_w_15_balefire.png");
 	public static final ResourceLocation mp_w_15_volcano_tex = new ResourceLocation(RefStrings.MODID, "textures/models/missile_parts/warheads/mp_w_15_volcano.png");
 	public static final ResourceLocation mp_w_15_mirv_tex = new ResourceLocation(RefStrings.MODID, "textures/models/missile_parts/warheads/mp_w_15_mirv.png");
-	
+
 	//Keypad
 	public static final ResourceLocation keypad_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/slidingblast/keypad.png");
 	public static final ResourceLocation keypad_error_tex = new ResourceLocation(RefStrings.MODID, "textures/models/doors/slidingblast/keypad_error.png");
@@ -1370,18 +1386,18 @@ public class ResourceManager {
 	public static final ResourceLocation blood_particles = new ResourceLocation(RefStrings.MODID, "textures/misc/blood_particles.png");
 	public static final ResourceLocation gore_generic = new ResourceLocation(RefStrings.MODID, "textures/misc/gore_generic.png");
 	public static final ResourceLocation crucible_cap = new ResourceLocation(RefStrings.MODID, "textures/misc/crucible_cap.png");
-	
+
 	public static final ResourceLocation shotgun_crosshair = new ResourceLocation(RefStrings.MODID, "textures/misc/shotgun_crosshair.png");
-	
+
 	//Debug
 	public static final ResourceLocation uv_debug = new ResourceLocation(RefStrings.MODID, "textures/misc/uv_debug.png");
-	
+
 	public static final ResourceLocation noise_1 = new ResourceLocation(RefStrings.MODID, "textures/misc/noise_1.png");
 	public static final ResourceLocation noise_2 = new ResourceLocation(RefStrings.MODID, "textures/misc/noise_2.png");
 	public static final ResourceLocation noise_3 = new ResourceLocation(RefStrings.MODID, "textures/misc/fract_noise.png");
-	
+
 	public static final ResourceLocation fl_cookie = new ResourceLocation(RefStrings.MODID, "textures/misc/fl_cookie.png");
-	
+
 	//Gluon gun and tau cannon
 	public static ResourceLocation flare = new ResourceLocation(RefStrings.MODID, "textures/misc/flare.png");
 	public static ResourceLocation flare2 = new ResourceLocation(RefStrings.MODID, "textures/misc/flare2.png");
@@ -1391,11 +1407,11 @@ public class ResourceManager {
 	public static ResourceLocation gluon_muzzle_smoke = new ResourceLocation(RefStrings.MODID, "textures/misc/gluon_muzzle_smoke.png");
 	public static ResourceLocation gluon_muzzle_glow = new ResourceLocation(RefStrings.MODID, "textures/misc/gluon_muzzle_glow.png");
 	public static ResourceLocation gluon_burn = new ResourceLocation(RefStrings.MODID, "textures/misc/gluon_burn.png");
-	
+
 	public static ResourceLocation tau_beam_tex = new ResourceLocation(RefStrings.MODID, "textures/misc/tau_beam.png");
 	public static ResourceLocation tau_lightning = new ResourceLocation(RefStrings.MODID, "textures/misc/tau_lightning.png");
 	public static ResourceLocation gluontau_hud = new ResourceLocation(RefStrings.MODID, "textures/misc/gluontau_hud.png");
-	
+
 	//Revolvers
 	public static final ResourceLocation ff_gold = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/ff/gold.png");
 	public static final ResourceLocation ff_gun_bright = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/ff/gun_bright.png");
@@ -1406,13 +1422,13 @@ public class ResourceManager {
 	public static final ResourceLocation ff_schrabidium = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/ff/schrabidium.png");
 	public static final ResourceLocation ff_wood = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/ff/wood.png");
 	public static final ResourceLocation ff_wood_red = new ResourceLocation(RefStrings.MODID, "textures/models/weapons/ff/wood_red.png");
-	
+
 	public static ResourceLocation mflash = new ResourceLocation(RefStrings.MODID, "textures/misc/mflash_4.png");
 	public static ResourceLocation beam_generic = new ResourceLocation(RefStrings.MODID, "textures/misc/beam_generic.png");
-	
+
 	//Book
 	public static ResourceLocation circle_big = new ResourceLocation(RefStrings.MODID, "textures/misc/circle_big.png");
-	
+
 	public static ResourceLocation jetpack_tex = new ResourceLocation(RefStrings.MODID, "textures/armor/jetpack_anim.png");
 	public static ResourceLocation jetpack_hud_large = new ResourceLocation(RefStrings.MODID, "textures/gui/hud/jetpack_hud_large.png");
 	public static ResourceLocation jetpack_hud_small = new ResourceLocation(RefStrings.MODID, "textures/gui/hud/jetpack_hud_small.png");
@@ -1445,22 +1461,22 @@ public class ResourceManager {
 	public static AnimatedModel door0;
 	public static AnimatedModel door0_1;
 	public static Animation door0_open;
-	
+
 	public static AnimatedModel silo_hatch;
 	public static Animation silo_hatch_open;
-	
+
 	public static AnimatedModel jetpack;
 	public static Animation jetpack_activate;
-	
+
 	public static AnimatedModel lightning_fp;
 	public static Animation lightning_fp_anim;
-	
+
 	public static AnimatedModel arm_rig;
-	
+
 	public static AnimatedModel jshotgun;
 	public static Animation jshotgun_anim0;
 	public static Animation jshotgun_anim1;
-	
+
 	public static AnimatedModel crucible_anim;
 	public static Animation crucible_equip;
 	public static AnimatedModel hs_sword;
@@ -1477,7 +1493,7 @@ public class ResourceManager {
 		GLCompat.bindAttribLocation(shader, 4, "color");
 		GLCompat.bindAttribLocation(shader, 5, "lightmap");
 	}).withUniforms(HbmShaderManager2.MODELVIEW_MATRIX, HbmShaderManager2.PROJECTION_MATRIX, HbmShaderManager2.INV_PLAYER_ROT_MATRIX, HbmShaderManager2.LIGHTMAP);
-	
+
 	public static Shader gluon_beam = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/gluon_beam"))
 			.withUniforms(shader -> {
 				GLCompat.activeTexture(GLCompat.GL_TEXTURE0+3);
@@ -1487,11 +1503,11 @@ public class ResourceManager {
 				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.noise_2);
 				shader.uniform1i("noise_1", 4);
 				GLCompat.activeTexture(GLCompat.GL_TEXTURE0);
-				
+
 				float time = (System.currentTimeMillis()%10000000)/1000F;
 				shader.uniform1f("time", time);
 			});
-	
+
 	public static Shader gluon_spiral = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/gluon_spiral"))
 			.withUniforms(shader -> {
 				//Well, I accidentally uniformed the same noise sampler twice. That explains why the second noise didn't work.
@@ -1502,18 +1518,18 @@ public class ResourceManager {
 				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.noise_2);
 				shader.uniform1i("noise_1", 4);
 				GLCompat.activeTexture(GLCompat.GL_TEXTURE0);
-				
+
 				float time = (System.currentTimeMillis()%10000000)/1000F;
 				shader.uniform1f("time", time);
 			});
-	
+
 	//Drillgon200: Did I need a shader for this? No, not really, but it's somewhat easier to create a sin wave pattern programmatically than to do it in paint.net.
 	public static Shader tau_ray = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/tau_ray"));
-	
+
 	public static Shader book_circle = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/book/circle"));
-	
+
 	public static Shader normal_fadeout = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/normal_fadeout"));
-	
+
 	public static Shader heat_distortion = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/heat_distortion"))
 			.withUniforms(shader -> {
 				Framebuffer buffer = Minecraft.getMinecraft().getFramebuffer();
@@ -1524,12 +1540,12 @@ public class ResourceManager {
 				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.noise_2);
 				shader.uniform1i("noise", 4);
 				GLCompat.activeTexture(GLCompat.GL_TEXTURE0);
-				
+
 				float time = (System.currentTimeMillis()%10000000)/1000F;
 				shader.uniform1f("time", time);
 				shader.uniform2f("windowSize", Minecraft.getMinecraft().displayWidth, Minecraft.getMinecraft().displayHeight);
 			});
-	
+
 	public static Shader desaturate = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/desaturate"));
 	public static Shader test_trail = HbmShaderManager2.loadShader(new ResourceLocation(RefStrings.MODID, "shaders/trail"), shader ->{
 		GLCompat.bindAttribLocation(shader, 0, "pos");
@@ -1698,5 +1714,44 @@ public class ResourceManager {
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
 		Minecraft.getMinecraft().getTextureManager().bindTexture(noise_2);
 		GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+	}
+
+	public static class ProceduralSphere implements IModelCustom {
+		private final int displayList;
+
+		public ProceduralSphere() {
+			int stacks = 16, slices = 48;
+			displayList = GL11.glGenLists(1);
+			GL11.glNewList(displayList, GL11.GL_COMPILE);
+			for(int i = 0; i < stacks; i++) {
+				float lat0 = (float)(Math.PI * (-0.5 + (double)i / stacks));
+				float lat1 = (float)(Math.PI * (-0.5 + (double)(i + 1) / stacks));
+				float z0 = (float)Math.sin(lat0), zr0 = (float)Math.cos(lat0);
+				float z1 = (float)Math.sin(lat1), zr1 = (float)Math.cos(lat1);
+				GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
+				for(int j = 0; j <= slices; j++) {
+					float lng = (float)(2 * Math.PI * (double)j / slices);
+					float cx = (float)Math.cos(lng), cy = (float)Math.sin(lng);
+					GL11.glNormal3f(cx * zr1, cy * zr1, z1);
+					GL11.glTexCoord2f((float)j / slices, (float)(i + 1) / stacks);
+					GL11.glVertex3f(cx * zr1, cy * zr1, z1);
+					GL11.glNormal3f(cx * zr0, cy * zr0, z0);
+					GL11.glTexCoord2f((float)j / slices, (float)i / stacks);
+					GL11.glVertex3f(cx * zr0, cy * zr0, z0);
+				}
+				GL11.glEnd();
+			}
+			GL11.glEndList();
+		}
+
+		@Override public String getType() { return "procedural_sphere"; }
+		@Override public void renderAll() { GL11.glCallList(displayList); }
+		@Override public void renderOnly(String... g) { renderAll(); }
+		@Override public void renderPart(String g) { renderAll(); }
+		@Override public void renderAllExcept(String... g) { renderAll(); }
+		@Override public void tessellateAll(Tessellator t) { throw new UnsupportedOperationException(); }
+		@Override public void tessellatePart(Tessellator t, String n) { throw new UnsupportedOperationException(); }
+		@Override public void tessellateOnly(Tessellator t, String... n) { throw new UnsupportedOperationException(); }
+		@Override public void tessellateAllExcept(Tessellator t, String... n) { throw new UnsupportedOperationException(); }
 	}
 }

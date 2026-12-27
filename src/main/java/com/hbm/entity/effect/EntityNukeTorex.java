@@ -106,11 +106,11 @@ public class EntityNukeTorex extends Entity implements IConstantRenderer {
     public void notifyDataManagerChange(DataParameter<?> key) {
         super.notifyDataManagerChange(key);
         if (key == TICKS_EXISTED && this.world.isRemote) {
-            if (!this.dataManager.get(IS_INITIALIZED) || (!this.isReloaded && !this.isInitialized)) {
+            if ((!this.dataManager.get(IS_INITIALIZED) && this.dataManager.get(TICKS_EXISTED) == 0)|| (!this.isReloaded && !this.isInitialized)) {
                 this.scale = this.dataManager.get(SCALE);
                 this.maxAge = this.dataManager.get(MAX_AGE);
                 this.ticksExisted = this.dataManager.get(TICKS_EXISTED);
-                this.isInitialized = !this.dataManager.get(IS_INITIALIZED) || this.dataManager.get(IS_INITIALIZED);
+                this.isInitialized = (!this.dataManager.get(IS_INITIALIZED) && this.dataManager.get(TICKS_EXISTED) == 0) || this.dataManager.get(IS_INITIALIZED);
             }
             if (this.isReloaded) {
                 if (this.ticksExisted < this.dataManager.get(TICKS_EXISTED)) {

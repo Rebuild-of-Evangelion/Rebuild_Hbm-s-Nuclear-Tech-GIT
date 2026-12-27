@@ -57,12 +57,12 @@ public class EntityCloudSolinium extends Entity {
 	public void notifyDataManagerChange(DataParameter<?> key) {
 		super.notifyDataManagerChange(key);
 		if (key == AGE && this.world.isRemote) {
-			if (!this.dataManager.get(IS_INITIALIZED) || (!this.isReloaded && !this.isInitialized)) {
+			if ((!this.dataManager.get(IS_INITIALIZED) && this.dataManager.get(AGE) == 0) || (!this.isReloaded && !this.isInitialized)) {
 				this.age = this.dataManager.get(AGE);
 				this.maxAge = this.dataManager.get(MAX_AGE);
 				this.scale = this.dataManager.get(SCALE);
 				this.speed = this.dataManager.get(SPEED);
-				this.isInitialized = !this.dataManager.get(IS_INITIALIZED) || this.dataManager.get(IS_INITIALIZED);
+				this.isInitialized = (!this.dataManager.get(IS_INITIALIZED) && this.dataManager.get(AGE) == 0) || this.dataManager.get(IS_INITIALIZED);
 				this.isReloaded = !this.isReloaded && !this.isInitialized;
 			}
 		}

@@ -17,27 +17,27 @@ public class ContainerNukeSolinium extends Container {
 		
 		nukeSol = tedf;
 		
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 26, 18));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 53, 18));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 107, 18));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 134, 18));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 80, 36));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 26, 54));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 53, 54));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 107, 54));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 134, 54));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 29, 17));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 56, 17));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 110, 17));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 137, 17));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 83, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 29, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 56, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 110, 53));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 137, 53));
 		
 		for(int i = 0; i < 3; i++)
 		{
 			for(int j = 0; j < 9; j++)
 			{
-				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 8 + j * 18, 84 + i * 18 + 56));
+				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 11 + j * 18, 146 + i * 18));
 			}
 		}
 		
 		for(int i = 0; i < 9; i++)
 		{
-			this.addSlotToContainer(new Slot(invPlayer, i, 8 + i * 18, 142 + 56));
+			this.addSlotToContainer(new Slot(invPlayer, i, 11 + i * 18, 204));
 		}
 	}
 	

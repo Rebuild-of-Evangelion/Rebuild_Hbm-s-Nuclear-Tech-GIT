@@ -17,32 +17,32 @@ public class ContainerNukePrototype extends Container {
 		
 		nukeTsar = tedf;
 		
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 8, 35));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 26, 35));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 44, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 44, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 62, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 62, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 80, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 80, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 98, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 98, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 116, 26));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 116, 44));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 12, 134, 35));
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 13, 152, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 48, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 66, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 84, 26));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 84, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 102, 26));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 102, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 120, 26));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 120, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 138, 26));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 138, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 26));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 156, 44));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 12, 174, 35));
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 13, 192, 35));
 		
 		for(int i = 0; i < 3; i++)
 		{
 			for(int j = 0; j < 9; j++)
 			{
-				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 48 + j * 18, 83 + i * 18));
 			}
 		}
 		
 		for(int i = 0; i < 9; i++)
 		{
-			this.addSlotToContainer(new Slot(invPlayer, i, 8 + i * 18, 142));
+			this.addSlotToContainer(new Slot(invPlayer, i, 48 + i * 18, 141));
 		}
 	}
 	

@@ -18,41 +18,41 @@ private TileEntityNukeTsar nukeTsar;
 		nukeTsar = tedf;
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 66, 132)); // Bottom Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 84, 132)); // Bottom Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 0, 66, 127)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 84, 127)); // Bottom Right
 
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 32, 44)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 32, 39)); // Plutonium Core
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 114)); // Top Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 114)); // Top Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 109)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 4, 84, 109)); // Top Right
 
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 111, 123)); // Uranium Coated Deuterium Tank
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 129, 123)); // Deuterium Tank
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 5, 111, 118)); // Uranium Coated Deuterium Tank
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 6, 129, 118)); // Deuterium Tank
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 156, 132)); // Bottom Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 174, 132)); // Bottom Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 7, 156, 127)); // Bottom Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 174, 127)); // Bottom Right
 
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 162, 44)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 162, 49)); // Plutonium Core
 
 		//Lenses
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 114)); // Top Left
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 174, 114)); // Top Right
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 109)); // Top Left
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 11, 174, 109)); // Top Right
 
 		for(int i = 0; i < 3; i++)
 		{
 			for(int j = 0; j < 9; j++)
 			{
-				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 48 + j * 18, 159 + i * 18));
+				this.addSlotToContainer(new Slot(invPlayer, j + i * 9 + 9, 48 + j * 18, 154 + i * 18));
 			}
 		}
 		
 		for(int i = 0; i < 9; i++)
 		{
-			this.addSlotToContainer(new Slot(invPlayer, i, 48 + i * 18, 217));
+			this.addSlotToContainer(new Slot(invPlayer, i, 48 + i * 18, 212));
 		}
 	}
 	

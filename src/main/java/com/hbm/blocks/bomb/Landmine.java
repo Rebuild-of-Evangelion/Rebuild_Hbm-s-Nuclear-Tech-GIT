@@ -168,7 +168,7 @@ public class Landmine extends BlockContainer implements IBomb {
 	@Override
 	public void addInformation(ItemStack stack, World player, List<String> tooltip, ITooltipFlag advanced) {
 		if(this == ModBlocks.mine_fat){
-			tooltip.add("§2[Nuclear Mine]§r");
+			tooltip.add("§2["+ I18nUtil.resolveKey("tile.mine_fat.name")+"]"+" §r");
 			tooltip.add(" §e" + I18nUtil.resolveKey("desc.radius", BombConfig.fatmanRadius) + "§r");
 			if(!BombConfig.disableNuclear){
 				tooltip.add("§2["+ I18nUtil.resolveKey("trait.fallout")+"]"+" §r");

@@ -694,8 +694,13 @@ public class ExplosionNukeGeneric {
 				return;
 			}
 
+			if(b.getBlock() == ModBlocks.waste_clay) {
+				world.setBlockState(pos, Blocks.CLAY.getDefaultState());
+				return;
+			}
+
 			if(b.getBlock() == ModBlocks.waste_terracotta) {
-				world.setBlockState(pos, Blocks.STAINED_HARDENED_CLAY.getDefaultState());
+				world.setBlockState(pos, Blocks.HARDENED_CLAY.getDefaultState());
 				return;
 			}
 

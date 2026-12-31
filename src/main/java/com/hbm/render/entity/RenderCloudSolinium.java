@@ -27,8 +27,8 @@ public class RenderCloudSolinium extends Render<EntityCloudSolinium> {
 	public void doRender(EntityCloudSolinium cloud, double x, double y, double z, float entityYaw, float partialTicks) {
 		GL11.glPushMatrix();
 		GL11.glTranslated(x, y, z);
-        GL11.glDisable(GL11.GL_LIGHTING);
         GlStateManager.disableLighting();
+		GL11.glDisable(GL11.GL_LIGHTING);
         GlStateManager.disableCull();
 
 		double r = cloud.getScale();
@@ -42,7 +42,9 @@ public class RenderCloudSolinium extends Render<EntityCloudSolinium> {
 		ResourceManager.sphere.renderAll();
 		GlStateManager.color(1F, 1F, 1F, 1F);
 		GlStateManager.enableTexture2D();
-        GlStateManager.enableCull();
+		GlStateManager.enableLighting();
+		GL11.glEnable(GL11.GL_LIGHTING);
+		GlStateManager.enableCull();
         GL11.glPopMatrix();
 	}
 

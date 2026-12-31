@@ -31,7 +31,6 @@ public class RenderCloudRainbow extends Render<EntityCloudFleijaRainbow> {
 		GL11.glPushAttrib(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
         GL11.glTranslated(x, y, z);
         GlStateManager.disableLighting();
-		GL11.glDisable(GL11.GL_CULL_FACE);
 		GL11.glDisable(GL11.GL_TEXTURE_2D);
 
 		double r = cloud.getScale();
@@ -58,11 +57,9 @@ public class RenderCloudRainbow extends Render<EntityCloudFleijaRainbow> {
             GL11.glScalef(1/i, 1/i, 1/i);
         }
 
-		GL11.glEnable(GL11.GL_CULL_FACE);
 		GL11.glDisable(GL11.GL_BLEND);
-        GlStateManager.enableLighting();
 		GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_CULL_FACE);
+        GlStateManager.enableLighting();
         
         GL11.glPopAttrib();
         GL11.glPopMatrix();

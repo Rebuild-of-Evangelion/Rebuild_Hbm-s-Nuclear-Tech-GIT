@@ -21,8 +21,8 @@ public class GUINukeSolinium extends GuiContainer {
 		super(new ContainerNukeSolinium(invPlayer, tedf));
 		testNuke = tedf;
 		
-		this.xSize = 176;
-		this.ySize = 222;
+		this.xSize = 182;
+		this.ySize = 228;
 	}
 	
 	@Override
@@ -30,7 +30,6 @@ public class GUINukeSolinium extends GuiContainer {
 		String name = this.testNuke.hasCustomInventoryName() ? this.testNuke.getInventoryName() : I18n.format(this.testNuke.getInventoryName());
 		
 		this.fontRenderer.drawString(name, this.xSize / 2 - this.fontRenderer.getStringWidth(name) / 2, 6, 4210752);
-		this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
 	}
 	
 	@Override
@@ -50,24 +49,24 @@ public class GUINukeSolinium extends GuiContainer {
 		{
 			if(testNuke.isPIFilled(i)) switch(i)
 			{
-				case 0: drawTexturedModalRect(guiLeft + 24, guiTop + 84, 0, 222, 22, 14); break;
-				case 3: drawTexturedModalRect(guiLeft + 94, guiTop + 84, 70, 222, 22, 14); break;
-				case 5: drawTexturedModalRect(guiLeft + 24, guiTop + 98, 0, 236, 22, 14); break;
-				case 8: drawTexturedModalRect(guiLeft + 94, guiTop + 98, 70, 236, 22, 14); break;
+				case 0: drawTexturedModalRect(guiLeft + 26, guiTop + 90, 0, 228, 20, 14); break;
+				case 3: drawTexturedModalRect(guiLeft + 96, guiTop + 90, 70, 228, 20, 14); break;
+				case 5: drawTexturedModalRect(guiLeft + 26, guiTop + 104, 0, 242, 20, 14); break;
+				case 8: drawTexturedModalRect(guiLeft + 96, guiTop + 104, 70, 242, 20, 14); break;
 			}
 			if(testNuke.isPROPFilled(i)) switch(i)
 			{
-				case 1: drawTexturedModalRect(guiLeft + 46, guiTop + 84, 22, 222, 18, 14); break;
-				case 2: drawTexturedModalRect(guiLeft + 76, guiTop + 84, 52, 222, 18, 14); break;
-				case 6: drawTexturedModalRect(guiLeft + 46, guiTop + 98, 22, 236, 18, 14); break;
-				case 7: drawTexturedModalRect(guiLeft + 76, guiTop + 98, 52, 236, 18, 14); break;
+				case 1: drawTexturedModalRect(guiLeft + 46, guiTop + 90, 20, 228, 16, 14); break;
+				case 2: drawTexturedModalRect(guiLeft + 79, guiTop + 90, 53, 228, 17, 14); break;
+				case 6: drawTexturedModalRect(guiLeft + 46, guiTop + 104, 20, 242, 16, 14); break;
+				case 7: drawTexturedModalRect(guiLeft + 79, guiTop + 104, 53, 242, 17, 14); break;
 			}
 		}
 		
 		if(testNuke.isCoreFilled(4))
-			drawTexturedModalRect(guiLeft + 64, guiTop + 84, 40, 222, 12, 28);
+			drawTexturedModalRect(guiLeft + 65, guiTop + 98, 39, 236, 12, 12);
 		
 		if(testNuke.isReady())
-			drawTexturedModalRect(guiLeft + 134, guiTop + 90, 176, 0, 16, 16);
+			drawTexturedModalRect(guiLeft + 153, guiTop + 96, 182, 0, 16, 16);
 	}
 }

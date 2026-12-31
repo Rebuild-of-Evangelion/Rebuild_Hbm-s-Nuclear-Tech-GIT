@@ -21,8 +21,8 @@ public class GUINukePrototype extends GuiContainer {
 		super(new ContainerNukePrototype(invPlayer, tedf));
 		testNuke = tedf;
 		
-		this.xSize = 176;
-		this.ySize = 166;
+		this.xSize = 256;
+		this.ySize = 165;
 	}
 	
 	@Override
@@ -30,7 +30,6 @@ public class GUINukePrototype extends GuiContainer {
 		String name = this.testNuke.hasCustomInventoryName() ? this.testNuke.getInventoryName() : I18n.format(this.testNuke.getInventoryName());
 		
 		this.fontRenderer.drawString(name, this.xSize / 2 - this.fontRenderer.getStringWidth(name) / 2, 6, 4210752);
-		this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
 	}
 	
 	@Override

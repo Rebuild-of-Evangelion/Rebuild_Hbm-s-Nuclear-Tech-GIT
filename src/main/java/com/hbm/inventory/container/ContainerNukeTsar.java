@@ -22,7 +22,7 @@ private TileEntityNukeTsar nukeTsar;
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 1, 84, 127)); // Bottom Right
 
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 32, 39)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 2, 32, 44)); // Plutonium Core
 
 		//Lenses
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 3, 66, 109)); // Top Left
@@ -36,7 +36,7 @@ private TileEntityNukeTsar nukeTsar;
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 8, 174, 127)); // Bottom Right
 
 		//Core
-		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 162, 49)); // Plutonium Core
+		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 9, 162, 44)); // Plutonium Core
 
 		//Lenses
 		this.addSlotToContainer(new SlotItemHandler(tedf.inventory, 10, 156, 109)); // Top Left

@@ -536,8 +536,9 @@ public class ExplosionTomParallelized implements IExplosionRay, BombForkJoinPool
 		applyBiomeToChunk(chunk, cx, cz);
 		if (selfMask != 0) {
 			sectionMaskByChunk.put(cpLong, sectionMaskByChunk.get(cpLong) | selfMask);
-			ChunkUtil.markBlocksChanged(chunk);
-			ChunkUtil.requestLight(chunk, selfMask);
+			double lightOrder = chunkDistSq(cpLong);
+			ChunkUtil.markBlocksChanged(chunk, true, lightOrder);
+			ChunkUtil.requestLight(chunk, selfMask, lightOrder);
 			pendingSend.merge(cpLong, selfMask, (a, b) -> a | b);
 		}
 	}

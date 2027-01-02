@@ -44,12 +44,15 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ForkJoinPool;
@@ -77,7 +80,7 @@ public final class ChunkUtil {
     private static final int[] DX = { 0, 0, 0, 0, -1, 1 };
     private static final int[] DY = { 1, -1, 0, 0, 0, 0 };
     private static final int[] DZ = { 0, 0, -1, 1, 0, 0 };
-    private static final int LIGHT_IN_FLIGHT_LIMIT = 64;
+    private static final int LIGHT_IN_FLIGHT_LIMIT = 256;
     /** Dimension -> active task count (used to decide when to build/tear down the mirror map). */
 
     private static final Int2IntOpenHashMap activeTask = new Int2IntOpenHashMap();
@@ -89,6 +92,7 @@ public final class ChunkUtil {
     private static final ConcurrentHashMap<Integer, ConcurrentHashMap<Long, Chunk>> chunkMap = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Integer, ConcurrentHashMap<Long, LightJob>> LIGHT_QUEUE = new ConcurrentHashMap<>();
     private static final AtomicInteger LIGHT_IN_FLIGHT = new AtomicInteger();
+    private static final AtomicLong LIGHT_JOB_SEQ = new AtomicLong();
     private static ForkJoinPool lightPool;
     private static final ConcurrentHashMap<Integer, ConcurrentHashMap<Long, Integer>> LIGHT_MASKS = new ConcurrentHashMap<>();
 
@@ -726,21 +730,22 @@ public final class ChunkUtil {
         return LIGHT_QUEUE.computeIfAbsent(dim, k -> new ConcurrentHashMap<>());
     }
 
-    private static void bumpJob(int dim, long cp) {
+    private static void applyOrder(LightJob job, double order) {
+        if (order < job.order) job.order = order;
+    }
+
+    private static void bumpJob(int dim, long cp, double order) {
         ConcurrentHashMap<Long, LightJob> jobs = queueOf(dim);
         jobs.compute(cp, (k, job) -> {
             if (job == null) job = new LightJob();
+            applyOrder(job, order);
             job.version++;
             return job;
         });
     }
 
-    /** Every block-changing path calls this; the chunk and its eight loaded neighbours are re-queued. */
-    public static void markBlocksChanged(Chunk chunk) {
-        markBlocksChanged(chunk, true);
-    }
-
-    public static void markBlocksChanged(Chunk chunk, boolean withNeighbours) {
+    /** Re-queues the chunk and its loaded neighbours at the given radial order; lower values are dispatched first. */
+    public static void markBlocksChanged(Chunk chunk, boolean withNeighbours, double order) {
         World w = chunk.getWorld();
         if (!(w instanceof WorldServer)) return;
         WorldServer ws = (WorldServer) w;
@@ -748,7 +753,7 @@ public final class ChunkUtil {
         ConcurrentHashMap<Long, Chunk> mirror = chunkMap.get(dim);
         Long2ObjectMap<Chunk> provider = ws.getChunkProvider().loadedChunks;
         int cx = chunk.x, cz = chunk.z;
-        bumpJob(dim, ChunkPos.asLong(cx, cz));
+        bumpJob(dim, ChunkPos.asLong(cx, cz), order);
         if (!withNeighbours) return;
         for (int dz = -1; dz <= 1; dz++) {
             for (int dx = -1; dx <= 1; dx++) {
@@ -756,19 +761,23 @@ public final class ChunkUtil {
                 long cp = ChunkPos.asLong(cx + dx, cz + dz);
                 boolean loaded = (mirror != null && mirror.containsKey(cp)) || provider.containsKey(cp);
                 if (loaded) {
-                    bumpJob(dim, cp);
+                    bumpJob(dim, cp, order);
                 }
             }
         }
     }
 
-    public static void requestLight(Chunk chunk, int mask) {
+    /** Requests a light recompute for this chunk at the given radial order; lower values are dispatched first. */
+    public static void requestLight(Chunk chunk, int mask, double order) {
         World w = chunk.getWorld();
         if (!(w instanceof WorldServer)) return;
-        queueOf(w.provider.getDimension()).compute(ChunkPos.asLong(chunk.x, chunk.z), (k, job) -> {
-            if (job == null) {
-                job = new LightJob();
-            }
+        requestLightInternal(w.provider.getDimension(), ChunkPos.asLong(chunk.x, chunk.z), mask, order);
+    }
+
+    private static void requestLightInternal(int dim, long cp, int mask, double order) {
+        queueOf(dim).compute(cp, (k, job) -> {
+            if (job == null) job = new LightJob();
+            applyOrder(job, order);
             job.mask |= mask;
             return job;
         });
@@ -783,13 +792,13 @@ public final class ChunkUtil {
             long cp = e.getLongKey();
             Chunk chunk = loaded.get(cp);
             if (chunk == null) continue;
-            bumpJob(dim, cp);
-            requestLight(chunk, mask);
+            bumpJob(dim, cp, Double.POSITIVE_INFINITY);
+            requestLightInternal(dim, cp, mask, Double.POSITIVE_INFINITY);
             int cx = Library.getChunkPosX(cp), cz = Library.getChunkPosZ(cp);
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dx = -1; dx <= 1; dx++) {
                     if (dx == 0 && dz == 0) continue;
-                    bumpJob(dim, ChunkPos.asLong(cx + dx, cz + dz));
+                    bumpJob(dim, ChunkPos.asLong(cx + dx, cz + dz), Double.POSITIVE_INFINITY);
                 }
             }
         }
@@ -803,7 +812,13 @@ public final class ChunkUtil {
             releaseLightPoolIfIdle();
             return;
         }
-        for (Map.Entry<Long, LightJob> e : jobs.entrySet()) {
+        List<Map.Entry<Long, LightJob>> snapshot = new ArrayList<>(jobs.entrySet());
+        snapshot.sort((a, b) -> {
+            int c = Double.compare(a.getValue().order, b.getValue().order);
+            if (c != 0) return c;
+            return Long.compare(a.getValue().seq, b.getValue().seq);
+        });
+        for (Map.Entry<Long, LightJob> e : snapshot) {
             if (LIGHT_IN_FLIGHT.get() >= LIGHT_IN_FLIGHT_LIMIT) break;
             long cp = e.getKey().longValue();
             LightJob job = e.getValue();
@@ -831,30 +846,7 @@ public final class ChunkUtil {
             try {
                 submitLightTask(() -> {
                     LightResult r = relightWindow(world, chunk, job.mask);
-                    world.addScheduledTask(() -> {
-                        try {
-                            if (r == null) {
-                                job.computing = false;
-                                return;
-                            }
-                            if (job.version != expected || jobs.get(cp) != job) {
-                                job.computing = false;
-                                return;
-                            }
-                            int effective = commitLight(r);
-                            if (effective < 0) {
-                                job.computing = false;
-                                job.attempts++;
-                                if (job.attempts > 3) jobs.remove(cp, job);
-                                return;
-                            }
-                            recordLightMask(dim, cp, job.mask | effective);
-                            jobs.remove(cp, job);
-                        } finally {
-                            LIGHT_IN_FLIGHT.decrementAndGet();
-                            releaseLightPoolIfIdle();
-                        }
-                    });
+                    world.addScheduledTask(() -> completeLight(dim, cp, job, expected, r));
                 });
             } catch (RuntimeException ex) {
                 job.computing = false;
@@ -865,6 +857,32 @@ public final class ChunkUtil {
         }
         if (jobs.isEmpty()) {
             LIGHT_QUEUE.remove(world.provider.getDimension(), jobs);
+            releaseLightPoolIfIdle();
+        }
+    }
+
+    private static void completeLight(int dim, long cp, LightJob job, int expected, LightResult r) {
+        ConcurrentHashMap<Long, LightJob> jobs = queueOf(dim);
+        try {
+            if (r == null) {
+                job.computing = false;
+                return;
+            }
+            if (job.version != expected || jobs.get(cp) != job) {
+                job.computing = false;
+                return;
+            }
+            int effective = commitLight(r);
+            if (effective < 0) {
+                job.computing = false;
+                job.attempts++;
+                if (job.attempts > 3) jobs.remove(cp, job);
+                return;
+            }
+            recordLightMask(dim, cp, job.mask | effective);
+            jobs.remove(cp, job);
+        } finally {
+            LIGHT_IN_FLIGHT.decrementAndGet();
             releaseLightPoolIfIdle();
         }
     }
@@ -1090,6 +1108,8 @@ public final class ChunkUtil {
         int version;
         int attempts;
         boolean computing;
+        double order = Double.POSITIVE_INFINITY;
+        long seq = LIGHT_JOB_SEQ.incrementAndGet();
     }
 
     private static final class NeighborCache {

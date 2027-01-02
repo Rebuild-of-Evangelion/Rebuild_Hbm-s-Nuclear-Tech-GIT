@@ -1590,8 +1590,9 @@ public class EntityFalloutRainParallelized extends EntityChunky implements BombF
             }
         }
         if (lightMask != 0) {
-            ChunkUtil.markBlocksChanged(chunk);
-            ChunkUtil.requestLight(chunk, lightMask);
+            double lightOrder = chunkDistSq(cpLong);
+            ChunkUtil.markBlocksChanged(chunk, true, lightOrder);
+            ChunkUtil.requestLight(chunk, lightMask, lightOrder);
             pendingSend.merge(ChunkPos.asLong(chunk.x, chunk.z), lightMask, (x, y) -> x | y);
         }
     }
